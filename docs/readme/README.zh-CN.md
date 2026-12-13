@@ -1,3 +1,25 @@
+<div align="center">
+
+<img src="../media/logo.png" alt="Open Ask" width="88" />
+
+# Open Ask
+
+**开口问一句，剩下的交给它。**
+
+Open Ask 是基于开源项目 [Mika](https://github.com/wangzan101/Mika)（Apache-2.0）
+二次开发的换壳版本：同样的端侧 AI 助手，在一块看不见的后台屏上替你操作 App、
+上网、跑代码；品牌、链接与更新通道换成 Open Ask。原项目的功劳归 Mika 作者，
+见 [NOTICE](../../NOTICE)。
+
+官网：https://tongwei0715.github.io/openask-site/ ·
+下载：[Releases](https://github.com/tongwei0715/OpenAsk/releases)
+
+</div>
+
+---
+
+<!-- 以下为 Mika 原 README，保留备查。 -->
+
 <!-- translated-from: README.md @ eb7eb50f49c5 -->
 
 <div align="center">

@@ -1,5 +1,27 @@
 <div align="center">
 
+<img src="docs/media/logo.png" alt="Open Ask" width="88" />
+
+# Open Ask
+
+**Ask once. Leave the rest to it.**
+
+Open Ask is a rebranded fork of the open-source [Mika](https://github.com/wangzan101/Mika)
+project (Apache-2.0): the same on-device AI assistant that operates apps and the web
+on a hidden background screen, with Open Ask branding, links and update channel.
+All credit for the original work goes to the Mika authors; see [NOTICE](NOTICE).
+
+Official website: https://tongwei0715.github.io/openask-site/ ·
+Downloads: [Releases](https://github.com/tongwei0715/OpenAsk/releases)
+
+</div>
+
+---
+
+<!-- The original Mika README follows, kept as-is for reference. -->
+
+<div align="center">
+
 <img src="docs/media/logo.png" alt="Mika" width="88" />
 
 # Mika
@@ -8,12 +30,12 @@
 
 It operates apps, browses the web, runs code, makes images and videos, answers and places calls, and reads and writes your phone's data. It works on a hidden background screen, so you keep using your phone as usual.
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download.en.dark.svg" /><img src="docs/media/readme/download.en.light.svg" height="102" alt="Download APK" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/star.en.dark.svg" /><img src="docs/media/readme/star.en.light.svg" height="102" alt="Star" /></picture></a>
+<a href="https://github.com/tongwei0715/OpenAsk/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download.en.dark.svg" /><img src="docs/media/readme/download.en.light.svg" height="102" alt="Download APK" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/star.en.dark.svg" /><img src="docs/media/readme/star.en.light.svg" height="102" alt="Star" /></picture></a>
 
 <sub>Android 10+ · Open source and free · No server · No root</sub><br/>
 <sub><a href="#get-started-in-three-steps">Get started ↓</a> · <a href="docs/README.en.md">Docs</a></sub>
 
-<a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=downloads&color=2ea043" alt="downloads" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=version" alt="version" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift" /></a>
+<a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/tongwei0715/OpenAsk?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/tongwei0715/OpenAsk/releases"><img src="https://img.shields.io/github/downloads/tongwei0715/OpenAsk/total?label=downloads&color=2ea043" alt="downloads" /></a> <a href="https://github.com/tongwei0715/OpenAsk/releases/latest"><img src="https://img.shields.io/github/v/release/tongwei0715/OpenAsk?include_prereleases&label=version" alt="version" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift" /></a>
 
 <img src="docs/media/readme/hero.webp" width="100%" alt="Mika intro animation: it opens with the Mika logo and the line &quot;The AI assistant that lives in your phone&quot;; then say &quot;compare three milk tea shops nearby and make a table&quot;, keep scrolling your phone while Mika opens a delivery app on its background screen, compares the shops one by one and hands back a table; then three real screen recordings: comparing two phones on the web as a table, saving three cafés seen on Xiaohongshu to Dianping, and charting a bill; finally the eight kinds of things it can do" />
 
@@ -96,7 +118,7 @@ You can also say:
 
 ## Get started in three steps
 
-1. **Install**: download the APK from [Releases](https://github.com/wangzan101/Mika/releases/latest).
+1. **Install**: download the APK from [Releases](https://github.com/tongwei0715/OpenAsk/releases/latest).
 2. **Connect a model**: in Settings › Model, enter an API key, or just sign in with a ChatGPT, xAI or OpenRouter account ([models and sign-in](docs/models.en.md)). Models are billed at the provider's prices; Mika itself is free.
 3. **To operate phone apps**: follow the "Set up phone control" wizard in Settings and pair wireless debugging on the phone once ([setup guide](docs/setup-guide.en.md)). Skip this if you only want chat, web and files.
 
@@ -187,7 +209,7 @@ Chat, web and files work from Android 10; operating apps needs Android 12, and *
 
 **Is the app in English?** Yes. The app UI comes in English, Arabic, Persian, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, Portuguese, Russian, Indonesian, Turkish and Vietnamese, follows your system language, and can be switched in Settings › Language & appearance. The built-in app and website knowledge is written in Chinese, but that doesn't limit you: the model reads it fine, and you can talk to Mika in English.
 
-**Where do updates come from?** Only from this repository's [Releases](https://github.com/wangzan101/Mika/releases); you can also upgrade in the app from About › Check for updates.
+**Where do updates come from?** Only from this repository's [Releases](https://github.com/tongwei0715/OpenAsk/releases); you can also upgrade in the app from About › Check for updates.
 
 More answers are in the [FAQ](docs/faq.en.md).
 
