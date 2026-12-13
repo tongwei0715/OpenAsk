@@ -171,7 +171,7 @@ class McpRpc(
     }
 
     private fun capabilities() = buildJsonObject { putJsonObject("tools") { put("listChanged", false) } }
-    private fun serverInfo() = buildJsonObject { put("name", "mika"); put("title", "Mika"); put("version", serverVersion) }
+    private fun serverInfo() = buildJsonObject { put("name", "mika"); put("title", "Open Ask"); put("version", serverVersion) }
 
     private fun clientName(info: JsonElement?): String? =
         ((info as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull?.take(64)
