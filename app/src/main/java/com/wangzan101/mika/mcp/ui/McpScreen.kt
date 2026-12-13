@@ -367,4 +367,4 @@ private fun copy(context: Context, text: String) {
 }
 
 /** 「从电脑使用 Mika」文档所在的目录。 */
-private const val DOCS_BASE = "https://github.com/wangzan101/Mika/blob/main/docs/"
+private const val DOCS_BASE = "https://github.com/tongwei0715/OpenAsk/blob/main/docs/"

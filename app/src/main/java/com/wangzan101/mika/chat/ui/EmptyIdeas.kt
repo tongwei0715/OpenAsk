@@ -166,7 +166,7 @@ private fun renderIcon(d: android.graphics.drawable.Drawable): Bitmap {
 }
 
 /** Mika 自己(以及开发版、测试版)不进星云,中间已经是它了。 */
-private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("com.wangzan101.mika")
+private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("ai.openask.app")
 
 /** 网站标志画成一块深色底的方图标,和 App 图标一起放进星云。 */
 private fun siteTile(context: Context, res: Int): ImageBitmap = icons.getOrPut("site:$res") {

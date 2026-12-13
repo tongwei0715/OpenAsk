@@ -158,8 +158,7 @@ fun AboutScreen(
         }
         GroupCard {
             ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, first = true, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
-            ListRow(MikaIcons.Chats, AboutCopy.GROUP, AboutCopy.GROUP_SUB, onClick = { sheet = AboutSheet.Group }) { RowChevron() }
-            ListRow(MikaIcons.XMark, AboutCopy.FOLLOW, MikaLinks.X_HANDLE, onClick = { onOpenUrl(MikaLinks.X) }) { RowChevron() }
+            ListRow(MikaIcons.Globe, AboutCopy.WEBSITE, MikaLinks.WEBSITE_LABEL, onClick = { onOpenUrl(MikaLinks.WEBSITE) }) { RowChevron() }
             ListRow(MikaIcons.Code, AboutCopy.REPO, onClick = { onOpenUrl(MikaLinks.REPO) }) { RowChevron() }
             ListRow(MikaIcons.Book, AboutCopy.GUIDE, onClick = { onOpenUrl(MikaLinks.README) }) { RowChevron() }
         }

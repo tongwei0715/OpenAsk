@@ -302,7 +302,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     }
 
     /**
-     * 允许外部脚本经广播(com.wangzan101.mika.SCHEDULE)建定时任务;默认关。
+     * 允许外部脚本经广播(ai.openask.app.SCHEDULE)建定时任务;默认关。
      * 开着时仍受限流(每分钟几条)并标记来源为「外部脚本」,出事能追溯。
      */
     fun externalSchedule(): Boolean = prefs.getBoolean(EXTERNAL_SCHEDULE, false)

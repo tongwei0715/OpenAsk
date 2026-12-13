@@ -2,17 +2,17 @@ package com.wangzan101.mika.about
 
 import java.net.URLEncoder
 
-/** Mika 对外的地址都在这里:仓库、问题、检查更新用的两个来源。换地址只改这一处。 */
+/** Open Ask 对外的地址都在这里:仓库、问题、检查更新用的两个来源。换地址只改这一处。 */
 object MikaLinks {
-    const val REPO = "https://github.com/wangzan101/Mika"
-    const val REPO_LABEL = "github.com/wangzan101/Mika"
+    const val REPO = "https://github.com/tongwei0715/OpenAsk"
+    const val REPO_LABEL = "github.com/tongwei0715/OpenAsk"
     const val README = "$REPO#readme"
     const val RELEASES = "$REPO/releases"
     const val NEW_ISSUE = "$REPO/issues/new"
-    const val X = "https://x.com/wangzan101"
-    const val X_HANDLE = "@wangzan101"
+    const val WEBSITE = "https://tongwei0715.github.io/openask-site/"
+    const val WEBSITE_LABEL = "openask.ai"
     /** 检查更新只问 GitHub 发布页(不登录,每小时有次数限制)。 */
-    const val LATEST_RELEASE_API = "https://api.github.com/repos/wangzan101/Mika/releases/latest"
+    const val LATEST_RELEASE_API = "https://api.github.com/repos/tongwei0715/OpenAsk/releases/latest"
 
     /** 反馈时预先填进问题模板的设备与版本信息。 */
     data class Device(
@@ -27,11 +27,11 @@ object MikaLinks {
     /** 问题模板 .github/ISSUE_TEMPLATE/bug_report.yml;仓库关了空白问题,反馈必须指向模板。 */
     const val BUG_TEMPLATE = "bug_report.yml"
 
-    /** 预先填进问题模板的字段(键是模板里的字段 id):Mika 版本、机型、安卓版本。 */
+    /** 预先填进问题模板的字段(键是模板里的字段 id):Open Ask 版本、机型、安卓版本。 */
     fun issueFields(d: Device): Map<String, String> {
         val model = if (d.model.startsWith(d.manufacturer, ignoreCase = true)) d.model else "${d.manufacturer} ${d.model}"
         return linkedMapOf(
-            "mika-version" to "${d.versionName} (${d.build})",
+            "openask-version" to "${d.versionName} (${d.build})",
             "model" to model.trim(),
             "system" to "${d.androidRelease} (SDK ${d.sdk})",
         )

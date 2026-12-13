@@ -21,12 +21,12 @@
     <string name="about_save_qr">ذخیرهٔ کد QR</string>
     <string name="about_qr_saved">کد QR در گالری ذخیره شد</string>
     <string name="about_qr_save_failed">ذخیره نشد. به‌جای آن اسکرین‌شات بگیرید.</string>
-    <string name="about_follow">دنبال کردن در X</string>
+    <string name="about_website">Official website</string>
     <string name="about_repo">کد منبع</string>
     <string name="about_guide">راهنما</string>
     <string name="about_data_note">Open Ask سرور خودش را ندارد؛ آنچه می‌فرستید فقط به ارائه‌دهندهٔ مدلی که تنظیم کرده‌اید می‌رسد</string>
     <string name="about_license_link">مجوز Apache-2.0</string>
-    <string name="about_author">ساختهٔ Wang Zan · © 2026</string>
+    <string name="about_author">Based on the open-source Mika project · Apache-2.0</string>
     <string name="about_license_title">مجوز Apache-2.0</string>
     <string name="about_update_download">دانلود از GitHub</string>
     <string name="about_update_download_in_app">دانلود به‌روزرسانی</string>

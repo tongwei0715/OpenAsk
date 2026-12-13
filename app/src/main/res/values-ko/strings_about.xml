@@ -21,12 +21,12 @@
     <string name="about_save_qr">QR 코드 저장</string>
     <string name="about_qr_saved">QR 코드를 사진에 저장했어요</string>
     <string name="about_qr_save_failed">저장하지 못했어요. 대신 스크린샷을 찍으세요.</string>
-    <string name="about_follow">X에서 팔로우</string>
+    <string name="about_website">Official website</string>
     <string name="about_repo">소스 코드</string>
     <string name="about_guide">사용 안내</string>
     <string name="about_data_note">Open Ask 는 자체 서버가 없으며, 보낸 내용은 설정한 모델 제공업체로만 전달됩니다</string>
     <string name="about_license_link">Apache-2.0 라이선스</string>
-    <string name="about_author">Wang Zan 제작 · © 2026</string>
+    <string name="about_author">Based on the open-source Mika project · Apache-2.0</string>
     <string name="about_license_title">Apache-2.0 라이선스</string>
     <string name="about_update_download">GitHub에서 다운로드</string>
     <string name="about_update_download_in_app">업데이트 다운로드</string>

@@ -12,9 +12,9 @@ body:
         Please check the [FAQ](https://github.com/wangzan101/Mika/blob/main/docs/faq.en.md) first. Opening this page from Mika (**About › Send feedback › Open an issue on GitHub**) fills in the version and phone for you.
         Don't paste accounts, passwords, API keys or private content.
   - type: input
-    id: mika-version
+    id: openask-version
     attributes:
-      label: Mika 版本 / Mika version
+      label: Open Ask 版本 / Open Ask version
       description: 设置 › 关于 Mika / Settings › About Mika
     validations:
       required: true

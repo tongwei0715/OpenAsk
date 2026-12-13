@@ -21,12 +21,12 @@
     <string name="about_save_qr">儲存 QR 碼</string>
     <string name="about_qr_saved">QR 碼已儲存到相簿</string>
     <string name="about_qr_save_failed">沒能儲存，可以截圖儲存</string>
-    <string name="about_follow">在 X 上追蹤</string>
+    <string name="about_website">官方網站</string>
     <string name="about_repo">開源儲存庫</string>
     <string name="about_guide">使用說明</string>
     <string name="about_data_note">Open Ask 沒有自己的伺服器\n你的話只傳給你設定的模型服務商</string>
     <string name="about_license_link">Apache-2.0 開源許可</string>
-    <string name="about_author">由 王贊 開發 · © 2026</string>
+    <string name="about_author">基於 Mika 開源專案二次開發 · Apache-2.0</string>
     <string name="about_license_title">Apache-2.0 授權條款</string>
     <string name="about_update_download">從 GitHub 下載</string>
     <string name="about_update_later">以後再說</string>
