@@ -30,7 +30,7 @@
     <string name="mcp_port_custom">Port</string>
     <string name="mcp_port_invalid">Masukkan angka bulat dari 1024 sampai 65535.</string>
     <string name="mcp_port_apply">Terapkan</string>
-    <string name="mcp_cli_install_prompt">Ikuti https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md untuk menghubungkan komputer ini ke Mika di ponsel saya: pasang Skill jika kamu mendukung Skill; jika tidak tetapi bisa menjalankan perintah, pasang Mika CLI; jika keduanya tidak bisa, tambahkan Mika sebagai server MCP sesuai bagian MCP. Jika ponsel tersambung kabel, gunakan ADB yang diizinkan; jika tidak, gunakan alamat HTTP Wi-Fi/VPN pribadi dan file token pribadi. Verifikasi dengan connect (atau dengan menampilkan alat MCP). Jangan kirim tugas ke ponsel dan jangan tampilkan token di percakapan.</string>
+    <string name="mcp_cli_install_prompt">Ikuti https://github.com/tongwei0715/OpenAsk/blob/main/docs/agent-quickstart.en.md untuk menghubungkan komputer ini ke Open Ask di ponsel saya: pasang Skill jika kamu mendukung Skill; jika tidak tetapi bisa menjalankan perintah, pasang Mika CLI; jika keduanya tidak bisa, tambahkan Open Ask sebagai server MCP sesuai bagian MCP. Jika ponsel tersambung kabel, gunakan ADB yang diizinkan; jika tidak, gunakan alamat HTTP Wi-Fi/VPN pribadi dan file token pribadi. Verifikasi dengan connect (atau dengan menampilkan alat MCP). Jangan kirim tugas ke ponsel dan jangan tampilkan token di percakapan.</string>
     <string name="mcp_copy_command">Salin perintah</string>
     <string name="mcp_copy_token">Salin token</string>
     <string name="mcp_history_title">Lihat riwayat</string>
@@ -46,7 +46,7 @@
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
     <string name="mcp_task_log_via_relay">Gateway jarak jauh</string>
-    <string name="mcp_intro">Alat AI di komputer (seperti Claude Code atau Codex) bisa memberi tugas ke Mika di ponsel ini, memantau prosesnya, dan menerima hasilnya.</string>
+    <string name="mcp_intro">Alat AI di komputer (seperti Claude Code atau Codex) bisa memberi tugas ke Open Ask di ponsel ini, memantau prosesnya, dan menerima hasilnya.</string>
     <string name="mcp_never_connected">Belum ada komputer yang terhubung</string>
     <string name="mcp_connected">Komputer terhubung</string>
     <string name="mcp_access_off_sub">Semua cara koneksi di Izinkan komputer nonaktif, jadi komputer tidak bisa terhubung. Aktifkan salah satunya.</string>

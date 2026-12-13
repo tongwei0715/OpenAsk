@@ -12,12 +12,12 @@
     <string name="dev_light_sub">Langkah sulit tetap oleh model utama</string>
     <string name="dev_replay">Ulangi yang berhasil sebelumnya</string>
     <string name="dev_replay_sub">Jika tak cocok, kembali ke model</string>
-    <string name="dev_group">Cara Mika bekerja</string>
+    <string name="dev_group">Cara Open Ask bekerja</string>
     <string name="dev_autonomy">Mode otonom</string>
-    <string name="dev_autonomy_sub">Saat aktif, Mika tidak bertanya bahkan sebelum membayar</string>
+    <string name="dev_autonomy_sub">Saat aktif, Open Ask tidak bertanya bahkan sebelum membayar</string>
     <string name="dev_note">Biasanya biarkan default.</string>
     <string name="dev_grounding">Penentuan posisi visual terverifikasi</string>
-    <string name="dev_grounding_sub">Aktifkan setelah model visual %1$s teruji menemukan posisi dengan akurat; jika nonaktif, posisi yang ditandainya perlu bukti lain sebelum Mika mengetuk.</string>
+    <string name="dev_grounding_sub">Aktifkan setelah model visual %1$s teruji menemukan posisi dengan akurat; jika nonaktif, posisi yang ditandainya perlu bukti lain sebelum Open Ask mengetuk.</string>
     <string name="dev_speed">Kecepatan</string>
     <string name="dev_experiments">Eksperimen</string>
     <string name="dev_run_log">Catatan eksekusi</string>

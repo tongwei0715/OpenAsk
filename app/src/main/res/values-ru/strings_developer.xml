@@ -12,12 +12,12 @@
     <string name="dev_light_sub">Сложные шаги — основной модели</string>
     <string name="dev_replay">Повторять то, что получилось раньше</string>
     <string name="dev_replay_sub">При расхождении — снова модель</string>
-    <string name="dev_group">Как работает Mika</string>
+    <string name="dev_group">Как работает Open Ask</string>
     <string name="dev_autonomy">Автономный режим</string>
-    <string name="dev_autonomy_sub">Включено — Mika не спрашивает даже перед оплатой</string>
+    <string name="dev_autonomy_sub">Включено — Open Ask не спрашивает даже перед оплатой</string>
     <string name="dev_note">Обычно оставьте по умолчанию.</string>
     <string name="dev_grounding">Привязка к экрану проверена</string>
-    <string name="dev_grounding_sub">Включите, когда проверено, что модель зрения %1$s точно находит элементы; пока выключено, перед нажатием на отмеченные ею места Mika нужны другие подтверждения.</string>
+    <string name="dev_grounding_sub">Включите, когда проверено, что модель зрения %1$s точно находит элементы; пока выключено, перед нажатием на отмеченные ею места Open Ask нужны другие подтверждения.</string>
     <string name="dev_speed">Скорость</string>
     <string name="dev_experiments">Эксперименты</string>
     <string name="dev_run_log">Журнал запусков</string>

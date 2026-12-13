@@ -384,7 +384,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
     suspend fun clipboardWrite(args: JsonObject): JsonObject {
         val text = args.s("value") ?: return failResult("missing_value", "value is the text to copy.")
         val before = clipNow()
-        withContext(Dispatchers.Main) { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text)) }
+        withContext(Dispatchers.Main) { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Open Ask", text)) }
         var after = clipNow()
         if (after != text) {
             shell.helper()?.let { runCatching { it.setClipText(text) } }

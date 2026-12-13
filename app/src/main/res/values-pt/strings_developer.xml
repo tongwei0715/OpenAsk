@@ -12,12 +12,12 @@
     <string name="dev_light_sub">Os difíceis continuam com o modelo principal</string>
     <string name="dev_replay">Repetir o que deu certo da última vez</string>
     <string name="dev_replay_sub">Se não bater, volta ao modelo</string>
-    <string name="dev_group">Como o Mika trabalha</string>
+    <string name="dev_group">Como o Open Ask trabalha</string>
     <string name="dev_autonomy">Modo autônomo</string>
-    <string name="dev_autonomy_sub">Ativado, o Mika não pergunta nem antes de pagar</string>
+    <string name="dev_autonomy_sub">Ativado, o Open Ask não pergunta nem antes de pagar</string>
     <string name="dev_note">Normalmente deixe o padrão.</string>
     <string name="dev_grounding">Localização visual verificada</string>
-    <string name="dev_grounding_sub">Ative depois de testar que o modelo de visão %1$s localiza as coisas com precisão; desligado, as posições que ele marca precisam de outra evidência antes de o Mika tocar nelas.</string>
+    <string name="dev_grounding_sub">Ative depois de testar que o modelo de visão %1$s localiza as coisas com precisão; desligado, as posições que ele marca precisam de outra evidência antes de o Open Ask tocar nelas.</string>
     <string name="dev_speed">Velocidade</string>
     <string name="dev_experiments">Experimentos</string>
     <string name="dev_run_log">Registros de execução</string>

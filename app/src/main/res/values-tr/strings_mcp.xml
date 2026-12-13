@@ -30,7 +30,7 @@
     <string name="mcp_port_custom">Port</string>
     <string name="mcp_port_invalid">1024 ile 65535 arasında bir tam sayı girin.</string>
     <string name="mcp_port_apply">Uygula</string>
-    <string name="mcp_cli_install_prompt">Bu bilgisayarı telefonumdaki Mika’ya bağlamak için https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md adresindeki adımları izle: Skill destekliyorsan Skill’i kur; desteklemiyor ama komut çalıştırabiliyorsan Mika CLI’yı kur; ikisi de olmuyorsa MCP bölümüne göre Mika’yı MCP sunucusu olarak ekle. Telefon kabloyla bağlıysa yetkili ADB’yi, değilse Wi-Fi/özel VPN HTTP adresini ve özel bir belirteç dosyasını kullan. connect ile (ya da MCP araçlarını listeleyerek) doğrula. Telefona görev gönderme ve belirteçleri sohbete yazma.</string>
+    <string name="mcp_cli_install_prompt">Bu bilgisayarı telefonumdaki Open Ask’ya bağlamak için https://github.com/tongwei0715/OpenAsk/blob/main/docs/agent-quickstart.en.md adresindeki adımları izle: Skill destekliyorsan Skill’i kur; desteklemiyor ama komut çalıştırabiliyorsan Mika CLI’yı kur; ikisi de olmuyorsa MCP bölümüne göre Open Ask’yı MCP sunucusu olarak ekle. Telefon kabloyla bağlıysa yetkili ADB’yi, değilse Wi-Fi/özel VPN HTTP adresini ve özel bir belirteç dosyasını kullan. connect ile (ya da MCP araçlarını listeleyerek) doğrula. Telefona görev gönderme ve belirteçleri sohbete yazma.</string>
     <string name="mcp_copy_command">Komutu kopyala</string>
     <string name="mcp_copy_token">Belirteci kopyala</string>
     <string name="mcp_history_title">Geçmişi görüntüleme</string>
@@ -46,7 +46,7 @@
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
     <string name="mcp_task_log_via_relay">Uzak ağ geçidi</string>
-    <string name="mcp_intro">Bilgisayarındaki yapay zekâ araçları (Claude Code veya Codex gibi) bu telefondaki Mika’ya iş verebilir, ilerlemeyi izleyip sonucu alabilir.</string>
+    <string name="mcp_intro">Bilgisayarındaki yapay zekâ araçları (Claude Code veya Codex gibi) bu telefondaki Open Ask’ya iş verebilir, ilerlemeyi izleyip sonucu alabilir.</string>
     <string name="mcp_never_connected">Henüz bilgisayar bağlanmadı</string>
     <string name="mcp_connected">Bilgisayar bağlı</string>
     <string name="mcp_access_off_sub">Bilgisayarlara izin ver altındaki bağlantı yollarının hepsi kapalı, bu yüzden hiçbir bilgisayar bağlanamaz. Birini açın.</string>

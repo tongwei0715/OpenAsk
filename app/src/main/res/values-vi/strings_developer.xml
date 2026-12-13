@@ -12,12 +12,12 @@
     <string name="dev_light_sub">Bước khó vẫn do mô hình chính làm</string>
     <string name="dev_replay">Lặp lại cách đã hiệu quả lần trước</string>
     <string name="dev_replay_sub">Không khớp thì trả lại mô hình</string>
-    <string name="dev_group">Cách Mika hoạt động</string>
+    <string name="dev_group">Cách Open Ask hoạt động</string>
     <string name="dev_autonomy">Chế độ tự chủ</string>
-    <string name="dev_autonomy_sub">Khi bật, Mika không hỏi cả trước khi thanh toán</string>
+    <string name="dev_autonomy_sub">Khi bật, Open Ask không hỏi cả trước khi thanh toán</string>
     <string name="dev_note">Thường cứ để mặc định.</string>
     <string name="dev_grounding">Đã xác minh định vị bằng thị giác</string>
-    <string name="dev_grounding_sub">Bật khi mô hình thị giác %1$s đã được kiểm tra là xác định vị trí chính xác; khi tắt, các vị trí nó đánh dấu cần bằng chứng khác trước khi Mika nhấn vào.</string>
+    <string name="dev_grounding_sub">Bật khi mô hình thị giác %1$s đã được kiểm tra là xác định vị trí chính xác; khi tắt, các vị trí nó đánh dấu cần bằng chứng khác trước khi Open Ask nhấn vào.</string>
     <string name="dev_speed">Tốc độ</string>
     <string name="dev_experiments">Thử nghiệm</string>
     <string name="dev_run_log">Bản ghi lần chạy</string>

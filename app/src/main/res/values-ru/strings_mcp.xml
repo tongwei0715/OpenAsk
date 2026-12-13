@@ -30,7 +30,7 @@
     <string name="mcp_port_custom">Порт</string>
     <string name="mcp_port_invalid">Введите целое число от 1024 до 65535.</string>
     <string name="mcp_port_apply">Применить</string>
-    <string name="mcp_cli_install_prompt">Следуя https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md, подключи этот компьютер к Mika на моём телефоне: если поддерживаешь Skills, установи Skill; если нет, но можешь запускать команды, установи Mika CLI; иначе добавь Mika как MCP-сервер по разделу MCP. Если телефон подключён кабелем, используй авторизованный ADB, если нет — HTTP-адрес Wi-Fi/частной VPN и закрытый файл с токеном. Проверь подключение через connect (или список MCP-инструментов). Не отправляй задачи на телефон и не выводи токены в разговор.</string>
+    <string name="mcp_cli_install_prompt">Следуя https://github.com/tongwei0715/OpenAsk/blob/main/docs/agent-quickstart.en.md, подключи этот компьютер к Open Ask на моём телефоне: если поддерживаешь Skills, установи Skill; если нет, но можешь запускать команды, установи Mika CLI; иначе добавь Open Ask как MCP-сервер по разделу MCP. Если телефон подключён кабелем, используй авторизованный ADB, если нет — HTTP-адрес Wi-Fi/частной VPN и закрытый файл с токеном. Проверь подключение через connect (или список MCP-инструментов). Не отправляй задачи на телефон и не выводи токены в разговор.</string>
     <string name="mcp_copy_command">Копировать команду</string>
     <string name="mcp_copy_token">Копировать токен</string>
     <string name="mcp_history_title">Просмотр истории</string>
@@ -46,7 +46,7 @@
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
     <string name="mcp_task_log_via_relay">Удалённый шлюз</string>
-    <string name="mcp_intro">ИИ-инструменты на компьютере (например, Claude Code или Codex) могут поручать задачи Mika на этом телефоне, следить за ходом и получать результат.</string>
+    <string name="mcp_intro">ИИ-инструменты на компьютере (например, Claude Code или Codex) могут поручать задачи Open Ask на этом телефоне, следить за ходом и получать результат.</string>
     <string name="mcp_never_connected">Компьютер ещё не подключался</string>
     <string name="mcp_connected">Компьютер подключён</string>
     <string name="mcp_access_off_sub">Все способы подключения в разделе «Разрешить компьютерам» выключены, поэтому компьютер не подключится. Включите любой.</string>

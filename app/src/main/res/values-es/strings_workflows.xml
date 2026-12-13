@@ -34,7 +34,7 @@
     <string name="workflow_delete_template">¿Eliminar esta plantilla?</string>
     <string name="workflow_step_number">Paso %1$d</string>
     <string name="workflow_step_name">Nombre del paso</string>
-    <string name="workflow_instruction">¿Qué debe hacer Mika?</string>
+    <string name="workflow_instruction">¿Qué debe hacer Open Ask?</string>
     <string name="workflow_move_up">Subir</string>
     <string name="workflow_move_down">Bajar</string>
     <string name="workflow_add_step">Añadir paso</string>
@@ -47,7 +47,7 @@
     <string name="workflow_read_failed">No se pudieron leer las tareas guardadas. Reintenta.</string>
     <string name="workflow_result_save_failed">No se pudo guardar el progreso. Los pasos siguientes no han comenzado. Reintenta el guardado.</string>
     <string name="workflow_empty_title">Aún no hay tareas de varios pasos</string>
-    <string name="workflow_empty_body">Combina entre %1$d y %2$d pasos en una tarea reutilizable. Mika los ejecuta en orden y pasa cada resultado al paso siguiente.</string>
+    <string name="workflow_empty_body">Combina entre %1$d y %2$d pasos en una tarea reutilizable. Open Ask los ejecuta en orden y pasa cada resultado al paso siguiente.</string>
     <string name="workflow_saved_section">Tareas guardadas</string>
     <string name="workflow_no_templates_note">No hay plantillas guardadas. Las ejecuciones anteriores permanecen abajo.</string>
     <string name="workflow_delete_record_action">Eliminar registro</string>

@@ -12,12 +12,12 @@
     <string name="dev_light_sub">الخطوات الصعبة يتولاها النموذج الرئيسي</string>
     <string name="dev_replay">تكرار ما نجح في المرة السابقة</string>
     <string name="dev_replay_sub">إن لم يتطابق يعود إلى النموذج</string>
-    <string name="dev_group">آلية عمل Mika</string>
+    <string name="dev_group">آلية عمل Open Ask</string>
     <string name="dev_autonomy">الوضع المستقل</string>
-    <string name="dev_autonomy_sub">عند التشغيل لا يسأل Mika حتى قبل الدفع</string>
+    <string name="dev_autonomy_sub">عند التشغيل لا يسأل Open Ask حتى قبل الدفع</string>
     <string name="dev_note">اتركه عادةً على الافتراضي.</string>
     <string name="dev_grounding">تم التحقق من تحديد المواقع بالرؤية</string>
-    <string name="dev_grounding_sub">فعّل هذا الخيار بعد اختبار نموذج الرؤية %1$s للتأكد من دقته في تحديد العناصر؛ وعند إيقافه، تحتاج المواضع التي يحددها إلى أدلة أخرى قبل أن تنقر عليها Mika.</string>
+    <string name="dev_grounding_sub">فعّل هذا الخيار بعد اختبار نموذج الرؤية %1$s للتأكد من دقته في تحديد العناصر؛ وعند إيقافه، تحتاج المواضع التي يحددها إلى أدلة أخرى قبل أن تنقر عليها Open Ask.</string>
     <string name="dev_speed">السرعة</string>
     <string name="dev_experiments">التجارب</string>
     <string name="dev_run_log">سجلات التشغيل</string>

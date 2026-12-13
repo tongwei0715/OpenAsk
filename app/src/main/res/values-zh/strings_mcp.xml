@@ -30,7 +30,7 @@
     <string name="mcp_port_custom">端口</string>
     <string name="mcp_port_invalid">请输入 1024 到 65535 的整数。</string>
     <string name="mcp_port_apply">应用</string>
-    <string name="mcp_cli_install_prompt">请按 https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.md 把这台电脑连到我手机上的 Mika：你支持 Skill 就装 Skill，不支持但能执行命令就装 Mika CLI，都不行就按文中「MCP」一节把 Mika 加成 MCP 服务器。手机用数据线连着时用已授权的 ADB；没插线时用 Wi-Fi/私有 VPN 的 HTTP 地址和私有令牌文件。连好后执行 connect（或列出 MCP 工具）验证。不提交手机任务，也不要将令牌贴回对话。</string>
+    <string name="mcp_cli_install_prompt">请按 https://github.com/tongwei0715/OpenAsk/blob/main/docs/agent-quickstart.md 把这台电脑连到我手机上的 Open Ask：你支持 Skill 就装 Skill，不支持但能执行命令就装 Mika CLI，都不行就按文中「MCP」一节把 Open Ask 加成 MCP 服务器。手机用数据线连着时用已授权的 ADB；没插线时用 Wi-Fi/私有 VPN 的 HTTP 地址和私有令牌文件。连好后执行 connect（或列出 MCP 工具）验证。不提交手机任务，也不要将令牌贴回对话。</string>
     <string name="mcp_copy_command">复制命令</string>
     <string name="mcp_copy_token">复制令牌</string>
     <string name="mcp_history_title">查看历史记录</string>
@@ -46,7 +46,7 @@
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">局域网 / 私有组网</string>
     <string name="mcp_task_log_via_relay">远程网关</string>
-    <string name="mcp_intro">电脑上的 AI 工具（比如 Claude Code、Codex）可以把事情交给手机上的 Mika 去办，查进度、拿结果。</string>
+    <string name="mcp_intro">电脑上的 AI 工具（比如 Claude Code、Codex）可以把事情交给手机上的 Open Ask 去办，查进度、拿结果。</string>
     <string name="mcp_never_connected">还没连过电脑</string>
     <string name="mcp_connected">已连上电脑</string>
     <string name="mcp_access_off_sub">「允许电脑」里的连接方式都关着，电脑连不上。打开其中一个就行。</string>

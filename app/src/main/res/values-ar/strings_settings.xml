@@ -2,7 +2,7 @@
 <resources>
     <string name="language_title">اللغة</string>
     <string name="language_prompt_title">اللغة</string>
-    <string name="language_prompt_hint">اختر اللغة التي يستخدمها Mika للتفكير وشرح الخطوات والردود.</string>
+    <string name="language_prompt_hint">اختر اللغة التي يستخدمها Open Ask للتفكير وشرح الخطوات والردود.</string>
     <string name="language_search_hint">البحث عن لغة</string>
     <string name="language_prompt_confirm">تأكيد</string>
     <string name="language_prompt_dismiss">ليس الآن</string>
@@ -16,7 +16,7 @@
     <string name="settings_advanced">متقدم</string>
     <string name="settings_sandbox">الملفات وبيئة الحوسبة</string>
     <string name="settings_developer">خيارات المطوّر</string>
-    <string name="settings_about">حول Mika</string>
+    <string name="settings_about">حول Open Ask</string>
     <string name="pill_unsupported">غير مدعوم</string>
     <string name="pill_available">جاهز</string>
     <string name="pill_needs_attention">يتطلب الانتباه</string>
@@ -26,7 +26,7 @@
     <string name="settings_status">الحالة</string>
     <string name="settings_a11y">خدمة تسهيل الاستخدام</string>
     <string name="settings_notif_master">السماح بالإشعارات</string>
-    <string name="settings_notif_off_note">شغّله ليُعلمك Mika عندما يحتاج إلى تأكيدك أو إجابتك، وعند انتهاء المهمة.</string>
+    <string name="settings_notif_off_note">شغّله ليُعلمك Open Ask عندما يحتاج إلى تأكيدك أو إجابتك، وعند انتهاء المهمة.</string>
     <string name="settings_task_notifs">إشعارات المهام</string>
     <string name="settings_live_task_updates">إشعارات المهام المباشرة</string>
     <string name="settings_live_task_updates_detail">اختر ما إذا كنت تريد عرض المهام الجارية في شريط الحالة</string>
@@ -61,13 +61,13 @@
     </plurals>
     <string name="capsule_settings_title">الكبسولة العائمة</string>
     <string name="capsule_settings_sub">اعرض تقدم المهمة على الشاشة أثناء استخدام تطبيقات أخرى</string>
-    <string name="capsule_settings_background">تغلق بعض الهواتف التطبيقات في الخلفية. إذا اختفت الكبسولة، اسمح لـ Mika بالعمل في الخلفية والبدء تلقائيًا من إعدادات النظام في هاتفك.</string>
+    <string name="capsule_settings_background">تغلق بعض الهواتف التطبيقات في الخلفية. إذا اختفت الكبسولة، اسمح لـ Open Ask بالعمل في الخلفية والبدء تلقائيًا من إعدادات النظام في هاتفك.</string>
     <string name="capsule_mode_off">إيقاف</string>
     <string name="capsule_mode_tasks">أثناء المهام</string>
     <string name="capsule_mode_always">دائمًا</string>
     <string name="capsule_mode_off_detail">الإشعارات فقط</string>
     <string name="capsule_mode_tasks_detail">تظهر أثناء تنفيذ المهمة أو انتظارها لك، ثم تختفي بعد بضع ثوانٍ</string>
-    <string name="capsule_mode_always_detail">تُبقي أيقونة Mika على الشاشة حتى عند عدم وجود مهام</string>
+    <string name="capsule_mode_always_detail">تُبقي أيقونة Open Ask على الشاشة حتى عند عدم وجود مهام</string>
     <string name="capsule_idle_opacity">عتامة الكبسولة عند السكون</string>
     <string name="capsule_idle_opacity_detail">بعد ثوانٍ من دون لمسها؛ يبقى كل ما يحتاج إلى انتباهك ظاهرًا بالكامل</string>
     <string name="capsule_card_size">حجم البطاقة</string>
@@ -79,11 +79,11 @@
     <string name="loading">جارٍ التحميل</string>
     <string name="clear">مسح</string>
     <string name="net_proxy">وكيل الشبكة</string>
-    <string name="net_proxy_hint">يُستخدم لطلبات نماذج Mika (المحادثة وقوائم النماذج وتسجيل الدخول إلى الحساب)، وتنزيل تحديثات التطبيق، ومتصفحه، والأوامر في «الملفات وبيئة الحوسبة» عند تفعيل الوصول إلى الشبكة هناك. تتصل العناوين على هذا الهاتف أو شبكتك المحلية (localhost و192.168.x.x و10.x.x.x والأسماء المنتهية بـ .local) مباشرةً دائمًا، لذلك تظل النماذج المحلية تعمل. يمكن أن يتضمن العنوان user:password@، ويُخزّن مشفرًا على هذا الهاتف. اتركه فارغًا للاتصال المباشر.</string>
+    <string name="net_proxy_hint">يُستخدم لطلبات نماذج Open Ask (المحادثة وقوائم النماذج وتسجيل الدخول إلى الحساب)، وتنزيل تحديثات التطبيق، ومتصفحه، والأوامر في «الملفات وبيئة الحوسبة» عند تفعيل الوصول إلى الشبكة هناك. تتصل العناوين على هذا الهاتف أو شبكتك المحلية (localhost و192.168.x.x و10.x.x.x والأسماء المنتهية بـ .local) مباشرةً دائمًا، لذلك تظل النماذج المحلية تعمل. يمكن أن يتضمن العنوان user:password@، ويُخزّن مشفرًا على هذا الهاتف. اتركه فارغًا للاتصال المباشر.</string>
     <string name="net_proxy_summary">طلبات النموذج والتحديثات والمتصفح المدمج وأوامر بيئة الملفات تمر عبر هذا الوكيل.</string>
     <string name="details">التفاصيل</string>
     <string name="net_proxy_invalid">اكتبه بهذا الشكل http://host:port (تعمل أيضًا socks5 وsocks5h وhttps)، ويمكن إضافة user:password@ قبل المضيف.</string>
-    <string name="net_proxy_container_only">لا تُستخدم وكلاء https إلا لأوامر «الملفات وبيئة الحوسبة»؛ أما اتصالات Mika نفسها فتبقى مباشرة. استخدم http:// أو socks5:// لتغطية كل شيء.</string>
+    <string name="net_proxy_container_only">لا تُستخدم وكلاء https إلا لأوامر «الملفات وبيئة الحوسبة»؛ أما اتصالات Open Ask نفسها فتبقى مباشرة. استخدم http:// أو socks5:// لتغطية كل شيء.</string>
     <string name="net_proxy_browser_unsupported">لا يستطيع WebView في هذا الهاتف استخدام وكيل منفصل، لذا يتصل متصفح التطبيق مباشرةً.</string>
     <string name="net_proxy_browser_socks_auth">لا يستطيع متصفح التطبيق استخدام وكيل SOCKS يتطلب اسم مستخدم وكلمة مرور، لذا يتصل مباشرةً.</string>
     <string name="net_proxy_unreachable">تعذر الوصول إلى وكيل الشبكة أو لم يُمرّر الطلب. تحقق من أن الوكيل يعمل ومن صحة العنوان في «الإعدادات › متقدم › وكيل الشبكة».</string>
@@ -142,7 +142,7 @@
     <string name="settings_step_limit_custom_apply">استخدام</string>
     <string name="settings_step_limit_invalid">أدخل عددًا صحيحًا من 1 إلى 500.</string>
     <string name="mcp_servers_title">خوادم MCP</string>
-    <string name="mcp_servers_empty_sub">أضف خادم MCP خارجيًا لإتاحة أدواته لـ Mika.</string>
+    <string name="mcp_servers_empty_sub">أضف خادم MCP خارجيًا لإتاحة أدواته لـ Open Ask.</string>
     <string name="mcp_servers_name">الاسم</string>
     <string name="mcp_servers_url">عنوان URL للخادم</string>
     <string name="mcp_servers_token">رمز الوصول (اختياري)</string>
@@ -163,8 +163,8 @@
     <string name="mcp_servers_signing_in">بانتظار تسجيل الدخول من المتصفح…</string>
     <string name="mcp_servers_sign_in_ok">تم تسجيل الدخول. استخدم «حفظ واختبار» للتحقق من الأدوات.</string>
     <string name="mcp_servers_sign_in_failed">فشل تسجيل الدخول: %1$s</string>
-    <string name="mcp_oauth_page_ok">اكتمل تسجيل الدخول. يمكنك العودة إلى Mika.</string>
-    <string name="mcp_oauth_page_failed">فشل تسجيل الدخول. عُد إلى Mika وحاول مرة أخرى.</string>
+    <string name="mcp_oauth_page_ok">اكتمل تسجيل الدخول. يمكنك العودة إلى Open Ask.</string>
+    <string name="mcp_oauth_page_failed">فشل تسجيل الدخول. عُد إلى Open Ask وحاول مرة أخرى.</string>
     <string name="mcp_servers_run_failed">خوادم MCP غير متاحة: %1$s</string>
     <string name="mcp_servers_status_ok">متاح · %1$d أدوات</string>
     <string name="mcp_servers_status_fail">فشل الاتصال: %1$s</string>
@@ -200,7 +200,7 @@
     <string name="mcp_connect_view_tools">عرض الأدوات</string>
     <string name="mcp_connect_data_note">تُرسل طلباتك وبياناتك إلى هذه الخدمة.</string>
     <string name="mcp_connect_package_title">التنزيل مطلوب</string>
-    <string name="mcp_connect_package_body">لاستخدام هذا الخادم، سيُنزّل Mika هذه الحزمة ويخزّنها على الجهاز:\n%1$s %2$s\nمن %3$s</string>
+    <string name="mcp_connect_package_body">لاستخدام هذا الخادم، سيُنزّل Open Ask هذه الحزمة ويخزّنها على الجهاز:\n%1$s %2$s\nمن %3$s</string>
     <string name="mcp_connect_package_confirm">تنزيل واتصال</string>
     <string name="mcp_connect_help">الحصول على مفتاح API</string>
     <string name="mcp_connect_official">الوثائق الرسمية</string>
@@ -214,7 +214,7 @@
     <string name="mcp_clear_token_title">مسح رمز الوصول المحفوظ؟</string>
     <string name="mcp_clear_token_body">يزيل رمز الوصول المحفوظ لهذا الخادم من هذا الهاتف. ستتصل الطلبات القادمة دون رمز.</string>
     <string name="mcp_manage_edit">تعديل التفاصيل</string>
-    <string name="mcp_manage_delete_note">الحذف يزيل هذا الخادم وبيانات الاعتماد المحفوظة من Mika، لكنه لا يلغي الوصول الذي منحته في الموقع الرسمي للخدمة.</string>
+    <string name="mcp_manage_delete_note">الحذف يزيل هذا الخادم وبيانات الاعتماد المحفوظة من Open Ask، لكنه لا يلغي الوصول الذي منحته في الموقع الرسمي للخدمة.</string>
     <string name="mcp_custom_headers">ترويسات الطلب</string>
     <string name="mcp_custom_header_name">اسم الترويسة</string>
     <string name="mcp_custom_header_value">قيمة الترويسة</string>
@@ -224,10 +224,10 @@
     <string name="mcp_custom_preview">طول معاينة النتيجة</string>
     <string name="mcp_custom_budget">ميزانية التكلفة لكل مهمة</string>
     <string name="settings_show_task_cost">عرض تكلفة المهمة</string>
-    <string name="quit_title">إنهاء Mika تمامًا</string>
-    <string name="quit_row_sub">يوقف المهام ويخفي الكبسولة؛ تعود عند فتح Mika</string>
+    <string name="quit_title">إنهاء Open Ask تمامًا</string>
+    <string name="quit_row_sub">يوقف المهام ويخفي الكبسولة؛ تعود عند فتح Open Ask</string>
     <string name="pause_quit_label">الخروج الآن فقط</string>
-    <string name="quit_confirm_body">ستتوقف المهام الجارية، وستختفي الكبسولة العائمة والإشعارات. افتح Mika مرة أخرى ليعود كل شيء.</string>
+    <string name="quit_confirm_body">ستتوقف المهام الجارية، وستختفي الكبسولة العائمة والإشعارات. افتح Open Ask مرة أخرى ليعود كل شيء.</string>
     <string name="quit_confirm_action">إنهاء</string>
     <string name="settings_task_token_budget">ميزانية Token لكل مهمة</string>
     <string name="settings_task_token_budget_sub">تُحسب فقط رموز الإدخال والإخراج التي يبلغ عنها مزود الخدمة. عند بلوغ الميزانية لا تُرسل طلبات أخرى. قد تتجاوز الطلبات الجارية الميزانية، وتُحسب المكالمات بلا استخدام مُبلغ عنه بصفر.</string>
@@ -302,7 +302,7 @@
     <string name="settings_search_hint">ابحث في الإعدادات</string>
     <string name="settings_search_empty">لا توجد إعدادات مطابقة</string>
     <string name="settings_splash_skip">تخطي إعلانات البدء</string>
-    <string name="settings_splash_skip_sub">عندما تفتح تطبيقًا بنفسك، يضغط Mika «تخطٍّ»</string>
+    <string name="settings_splash_skip_sub">عندما تفتح تطبيقًا بنفسك، يضغط Open Ask «تخطٍّ»</string>
     <string name="settings_pip_operate_sub">المس واسحب في النافذة الصغيرة داخل المحادثة</string>
     <string name="settings_work_group_pocket">في الجيب</string>
     <plurals name="settings_memory_count">

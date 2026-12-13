@@ -24,7 +24,7 @@
     <string name="mcp_waiting">در انتظار رایانه</string>
     <string name="mcp_last_request">آخرین درخواست: %1$s</string>
     <string name="mcp_advanced">تنظیمات پیشرفته</string>
-    <string name="mcp_cli_install_prompt">طبق https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md این رایانه را به Mika روی گوشی من وصل کن: اگر از Skill پشتیبانی می‌کنی Skill را نصب کن؛ اگر نه ولی می‌توانی دستور اجرا کنی Mika CLI را نصب کن؛ وگرنه طبق بخش MCP، Mika را به‌عنوان سرور MCP اضافه کن. اگر گوشی با کابل وصل است از ADB مجاز استفاده کن، وگرنه از نشانی HTTP شبکهٔ Wi-Fi/VPN خصوصی و یک فایل توکن خصوصی. با connect (یا فهرست ابزارهای MCP) اتصال را بررسی کن. کاری به گوشی نفرست و توکن‌ها را در گفتگو ننویس.</string>
+    <string name="mcp_cli_install_prompt">طبق https://github.com/tongwei0715/OpenAsk/blob/main/docs/agent-quickstart.en.md این رایانه را به Open Ask روی گوشی من وصل کن: اگر از Skill پشتیبانی می‌کنی Skill را نصب کن؛ اگر نه ولی می‌توانی دستور اجرا کنی Mika CLI را نصب کن؛ وگرنه طبق بخش MCP، Open Ask را به‌عنوان سرور MCP اضافه کن. اگر گوشی با کابل وصل است از ADB مجاز استفاده کن، وگرنه از نشانی HTTP شبکهٔ Wi-Fi/VPN خصوصی و یک فایل توکن خصوصی. با connect (یا فهرست ابزارهای MCP) اتصال را بررسی کن. کاری به گوشی نفرست و توکن‌ها را در گفتگو ننویس.</string>
     <string name="mcp_copy_command">کپی دستور</string>
     <string name="mcp_copy_token">کپی توکن</string>
     <string name="mcp_history_title">مشاهدهٔ تاریخچه</string>
@@ -46,7 +46,7 @@
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
     <string name="mcp_task_log_via_relay">دروازه راه دور</string>
-    <string name="mcp_intro">ابزارهای هوش مصنوعی روی رایانه (مثل Claude Code یا Codex) می‌توانند کارها را به Mika روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه را بگیرند.</string>
+    <string name="mcp_intro">ابزارهای هوش مصنوعی روی رایانه (مثل Claude Code یا Codex) می‌توانند کارها را به Open Ask روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه را بگیرند.</string>
     <string name="mcp_never_connected">هنوز رایانه‌ای وصل نشده</string>
     <string name="mcp_connected">رایانه وصل است</string>
     <string name="mcp_access_off_sub">همهٔ روش‌های اتصال در «اجازه به رایانه‌ها» خاموش است و رایانه نمی‌تواند وصل شود. یکی را روشن کنید.</string>
