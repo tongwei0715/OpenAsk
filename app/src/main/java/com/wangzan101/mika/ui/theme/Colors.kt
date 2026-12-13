@@ -114,17 +114,17 @@ class MikaColors(
 }
 
 val LightColors = MikaColors(
-    bg = Color(0xFFF7F7F8),
-    surface = Color(0xFFFFFFFF),
+    bg = Color(0xFFF7F3EA),
+    surface = Color(0xFFFFFDF7),
     fill = Color(0x0A000000),
-    ink = Color(0xFF1C1C1E),
-    ink2 = Color(0xFF5F6068),
-    ink3 = Color(0xFF9A9BA3),
-    inkSoft = Color(0xFF4A4A50),
+    ink = Color(0xFF141414),
+    ink2 = Color(0xFF6B655C),
+    ink3 = Color(0xFF9C968B),
+    inkSoft = Color(0xFF3D3A34),
     hair = Color(0x12000000),
     edge = Color(0x0D000000),
-    accent = Color(0xFF0A7CFF),
-    accentSoft = Color(0x1A0A7CFF),
+    accent = Color(0xFFE63E14),
+    accentSoft = Color(0x1AE63E14),
     onAccent = Color(0xFFFFFFFF),
     ok = Color(0xFF1F9D55),
     okSoft = Color(0x1F1F9D55),
@@ -148,17 +148,17 @@ val LightColors = MikaColors(
 )
 
 val DarkColors = MikaColors(
-    bg = Color(0xFF0E0E10),
-    surface = Color(0xFF1A1A1D),
+    bg = Color(0xFF141414),
+    surface = Color(0xFF1E1C1A),
     fill = Color(0x0FFFFFFF),
-    ink = Color(0xFFF2F2F4),
-    ink2 = Color(0xFFA4A5AD),
-    ink3 = Color(0xFF6C6D75),
-    inkSoft = Color(0xFFC6C6CD),
+    ink = Color(0xFFF7F3EA),
+    ink2 = Color(0xFFB8B2A6),
+    ink3 = Color(0xFF7E786D),
+    inkSoft = Color(0xFFD8D2C4),
     hair = Color(0x14FFFFFF),
     edge = Color(0x0FFFFFFF),
-    accent = Color(0xFF3D97FF),
-    accentSoft = Color(0x293D97FF),
+    accent = Color(0xFFF04E23),
+    accentSoft = Color(0x29F04E23),
     onAccent = Color(0xFFFFFFFF),
     ok = Color(0xFF3CCF7A),
     okSoft = Color(0x243CCF7A),
@@ -170,7 +170,7 @@ val DarkColors = MikaColors(
     neutralSoft = Color(0x12FFFFFF),
     answer = Color(0x0DFFFFFF),
     greySoft = Color(0x38767680),
-    glass = Color(0xB81A1A1D),
+    glass = Color(0xB81E1C1A),
     glassEdge = Color(0x14FFFFFF),
     cardShadow = Color.Transparent,
     floatShadow = Color(0xFF000000),
@@ -181,7 +181,7 @@ val DarkColors = MikaColors(
     isDark = true,
 )
 
-/** 按深浅色和强调色取整套颜色。蓝色就是 [LightColors] / [DarkColors] 本身;别的颜色只换强调色那三项。 */
+/** 按深浅色和强调色取整套颜色。默认朱砂红就是 [LightColors] / [DarkColors] 本身;别的颜色只换强调色那三项。 */
 fun palette(dark: Boolean, accent: ThemeAccent): MikaColors {
     val base = if (dark) DarkColors else LightColors
     if (accent == ThemeAccent.Blue) return base
