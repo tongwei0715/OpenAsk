@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.MarkdownText
+import com.wangzan101.mika.ui.components.OpenAskAnswerHeader
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
@@ -88,6 +89,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().padding(top = gapAbove, bottom = ReplyGap).testTag("desk-reply")) {
+        OpenAskAnswerHeader()
         ex.deskTool?.let { tool ->
             Text(
                 tool, Modifier.padding(bottom = 4.dp).background(c.fill, MikaShapes.Chip).padding(horizontal = 8.dp, vertical = 1.dp),

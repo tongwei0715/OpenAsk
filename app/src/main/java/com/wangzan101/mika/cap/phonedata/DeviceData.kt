@@ -47,7 +47,11 @@ import kotlinx.serialization.json.put
 import kotlin.coroutines.resume
 
 /** 媒体与文件索引、设备状态、位置、使用时长、App 存储占用、系统设置与开关、屏幕、剪贴板。 */
-internal class DeviceData(private val context: Context, private val shell: ShellBroker) {
+internal class DeviceData(
+    private val context: Context,
+    private val shell: ShellBroker,
+    private val sensitiveGate: OpenAskSensitiveDataGate = OpenAskSensitiveDataGate.get(context),
+) {
     private val resolver = context.contentResolver
     private val pm = context.packageManager
 
@@ -169,7 +173,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         val to = parseTimeEnd(args.s("to")) ?: System.currentTimeMillis()
         val from = parseTime(args.s("from")) ?: java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         val stats = usm.queryAndAggregateUsageStats(from, to)
-        if (stats.isEmpty()) throw SecurityException("Usage access is not granted to Mika.")
+        if (stats.isEmpty()) throw SecurityException("Usage access is not granted to OpenAsk.")
         val only = args.s("key")
         val items = stats.values.filter { it.totalTimeInForeground > 0 && (only == null || it.packageName == only) }
             .sortedByDescending { it.totalTimeInForeground }.take(args.limit(30)).map { s -> buildJsonObject {
@@ -378,19 +382,24 @@ internal class DeviceData(private val context: Context, private val shell: Shell
 
     suspend fun clipboard(): JsonObject {
         val text = clipNow()
-        return okResult { put("text", text); if (text == null) put("note", "The clipboard is empty or Android did not let Mika read it.") }
+        return okResult { put("text", text); if (text == null) put("note", "The clipboard is empty or Android did not let OpenAsk read it.") }
     }
 
     suspend fun clipboardWrite(args: JsonObject): JsonObject {
         val text = args.s("value") ?: return failResult("missing_value", "value is the text to copy.")
-        val before = clipNow()
-        withContext(Dispatchers.Main) { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text)) }
+        val allowRead = sensitiveGate.allowClipboardRead()
+        val before = if (allowRead) clipNow() else null
+        withContext(Dispatchers.Main) { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OpenAsk", text)) }
         var after = clipNow()
         if (after != text) {
             shell.helper()?.let { runCatching { it.setClipText(text) } }
             after = clipNow()
         }
-        return readback(prim(before), prim(after), prim(text))
+        return if (allowRead) {
+            readback(prim(before), prim(after), prim(text))
+        } else {
+            readback(null, prim(if (after == text) text else null), prim(text))
+        }
     }
 
     private companion object {

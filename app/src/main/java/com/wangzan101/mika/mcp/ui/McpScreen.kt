@@ -362,9 +362,9 @@ private fun clock(ms: Long): String =
     ClockFormat.clock(ms, withSeconds = true)
 
 private fun copy(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OpenAsk", text))
     Toast.makeText(context, context.getString(R.string.mcp_copied), Toast.LENGTH_SHORT).show()
 }
 
 /** 「从电脑使用 Mika」文档所在的目录。 */
-private const val DOCS_BASE = "https://github.com/wangzan101/Mika/blob/main/docs/"
+private const val DOCS_BASE = "https://github.com/tongwei0715/openask/blob/main/docs/"

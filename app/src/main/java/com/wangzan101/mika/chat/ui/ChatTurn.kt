@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.CompositionLocalProvider
@@ -74,11 +75,16 @@ import com.wangzan101.mika.takeover.Takeover
 import com.wangzan101.mika.task.SteerNote
 import com.wangzan101.mika.task.SteerState
 import com.wangzan101.mika.task.unconsumed
+import com.wangzan101.mika.ui.components.OpenAskAnswerHeader
+import com.wangzan101.mika.ui.components.TaskRatioPill
+import com.wangzan101.mika.ui.components.ThinTaskProgressBar
+import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.components.floatShadow
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.browser.ui.SentPage
@@ -299,7 +305,7 @@ internal fun UserBubble(
 
 @Composable
 private fun UserBubbleText(words: String) {
-    Text(words, Modifier.padding(horizontal = 13.dp, vertical = 9.dp), style = BubbleText, color = MikaTheme.colors.ink)
+    Text(words, Modifier.padding(horizontal = 15.dp, vertical = 10.dp), style = BubbleText, color = MikaTheme.colors.ink)
 }
 
 /** 长按抬起的那条消息:[color] 底、带阴影;太长时(最高半屏)只露开头,下面裁掉。 */
@@ -314,13 +320,16 @@ private fun LiftedMessage(shape: Shape, color: Color, content: @Composable () ->
 /** 对话页里截图缩略图的宽。 */
 private val ChatThumbWidth = 110.dp
 
-/** 正在生成的回答:和完成后的回答一样放在淡灰底上。 */
+/** 正在生成的回答：无框杂志式排版，上方附 OpenAsk 最新标志署名行。 */
 @Composable
 private fun DraftText(text: String, generating: Boolean) {
-    MarkdownText(
-        text, AnswerText.copy(color = MikaTheme.colors.ink),
-        Modifier.padding(bottom = ReplyGap).answerSurface(), streaming = generating,
-    )
+    Column(Modifier.fillMaxWidth().padding(bottom = ReplyGap)) {
+        OpenAskAnswerHeader()
+        MarkdownText(
+            text, AnswerText.copy(color = MikaTheme.colors.ink),
+            Modifier.answerSurface(), streaming = generating,
+        )
+    }
 }
 
 /** 结束后插话收成的弱化小字:右对齐、比正文淡一点点,紧跟用户消息下面,和主回答区分主从。 */
@@ -368,13 +377,12 @@ internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content
 internal val ReplyGap = 8.dp
 
 /**
- * Mika 回答的底:浅色下是浅灰实色,深色下是亮一级的实色;不叠透明、不加阴影。四角圆角一样。
- * 短的贴着字宽,长的铺满;前台回话、汇报、旧式回答都用这一种。
+ * OpenAsk 回答正文表面：去卡片边框的杂志式通栏排版，直接舒展在画布上，
+ * 与右侧不对称钴蓝用户气泡形成清晰一问一答层次。
  */
 @Composable
 internal fun Modifier.answerSurface(): Modifier =
-    background(MikaTheme.colors.answer, MikaShapes.AnswerBubble)
-        .padding(horizontal = 13.dp, vertical = 10.dp)
+    padding(horizontal = 2.dp, vertical = 4.dp)
 
 /** Mika 两次说话(不同两轮)之间的距离;同一轮里几块之间是 [ReplyGap]。 */
 internal val TurnGap = 12.dp
@@ -402,11 +410,20 @@ internal fun WorkBlock(
     val c = MikaTheme.colors
     val paused = ChatCopy.paused(ex.status)
     val elapsed = rememberElapsed(ex.startedAt)
-    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+    val goals = ex.goals
+    val workShape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth()
+            .padding(bottom = ReplyGap)
+            .clip(workShape)
+            .background(OpenAskBrand.tonalCardBg(c.isDark), workShape)
+            .border(0.5.dp, c.edge, workShape)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 24.dp),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BreathingDot(paused, reduceMotion)
             Text(
@@ -416,9 +433,28 @@ internal fun WorkBlock(
                 style = NowText, color = c.ink,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
-            if (elapsed != null) Text(ChatCopy.clock(elapsed), style = ClockText, color = c.ink3)
+            if ((goals != null && goals.items.isNotEmpty()) || ex.steps.isNotEmpty() || elapsed != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    when {
+                        goals != null && goals.items.isNotEmpty() -> TaskRatioPill("${goals.confirmed.size} / ${goals.items.size}")
+                        ex.steps.isNotEmpty() -> TaskRatioPill("${ex.steps.size}")
+                    }
+                    if (elapsed != null) {
+                        Text(ChatCopy.clock(elapsed), style = ClockText, color = c.ink3, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
         }
-        ex.goals?.let { GoalChecklistRow(it, ex.runId) }
+        if (goals != null && goals.items.isNotEmpty()) {
+            ThinTaskProgressBar(
+                (goals.confirmed.size.toFloat() / goals.items.size).coerceIn(0.08f, 1f),
+                Modifier.padding(top = 8.dp, bottom = 2.dp),
+            )
+        }
+        goals?.let { GoalChecklistRow(it, ex.runId) }
         if (ex.steps.isNotEmpty() || steers.isNotEmpty()) StepLine(ex.steps, ex.stepActions, steers, live = true, paused = paused)
         // 跑的时候就能进运行过程(页面按秒接着长);结束后收进「做了 N 步 · 查看过程」那一行
         ex.recordedRun?.let { id ->
@@ -582,13 +618,13 @@ private fun StepItem(
 private fun StepDot(dot: Dot) {
     val c = MikaTheme.colors
     val (fill, ring) = when (dot) {
-        Dot.Done -> c.ink3 to null
+        Dot.Done -> c.ok to null
         Dot.Dim -> c.hair to null
-        Dot.Current -> c.accent to c.accentSoft
+        Dot.Current -> OpenAskBrand.spark(c.isDark) to OpenAskBrand.sparkSoft(c.isDark)
         Dot.Paused -> c.warnSolid to c.warnSoft
     }
-    // 底色先盖住竖线,点才是干净的
-    val bg = c.bg
+    // 底色与 WorkBlock 色阶卡一致，盖住竖线时不会渗出白边
+    val bg = OpenAskBrand.tonalCardBg(c.isDark)
     Box(
         Modifier.size(12.dp).drawBehind {
             val center = Offset(size.width / 2, size.height / 2)
@@ -630,6 +666,6 @@ private fun BreathingDot(paused: Boolean, reduceMotion: Boolean) {
     val alpha = if (active) 0.28f + 0.72f * breathe else 1f
     Box(
         Modifier.padding(top = 5.dp).size(9.dp).graphicsLayer { scaleX = scale; scaleY = scale; this.alpha = alpha }
-            .background(if (paused) c.warnSolid else c.accent, CircleShape),
+            .background(if (paused) c.warnSolid else OpenAskBrand.spark(c.isDark), CircleShape),
     )
 }

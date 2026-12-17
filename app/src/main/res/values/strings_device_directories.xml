@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="device_dirs_title">Folder access</string>
-    <string name="device_dirs_group">Folders Mika can read</string>
+    <string name="device_dirs_group">Folders OpenAsk can read</string>
     <string name="device_dirs_entry">Folder access</string>
     <string name="device_dirs_add">Add folder</string>
     <string name="device_dirs_recursive">Includes subfolders</string>
@@ -13,7 +13,7 @@
     <string name="device_dirs_path_invalid">Enter a folder in shared storage, e.g. /sdcard/Download</string>
     <string name="device_dirs_save">Save</string>
     <string name="device_dirs_cancel">Cancel</string>
-    <string name="device_dirs_footer">Mika can read the folders you pick; it can save text into those that allow writing.</string>
+    <string name="device_dirs_footer">OpenAsk can read the folders you pick; it can save text into those that allow writing.</string>
     <string name="device_dirs_write_failed">Could not save folder settings. Restart the app and try again.</string>
     <plurals name="device_dirs_count">
         <item quantity="one">%1$d folder</item>

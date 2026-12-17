@@ -1,0 +1,81 @@
+# DEVELOPMENT_LOG_ARCHIVE.md — OpenAsk 历史开发日志归档
+
+> 当 [DEVELOPMENT_LOG.md](../../DEVELOPMENT_LOG.md) 记录超过 10 条时，早期记录按时间顺次归档至此文件。
+
+---
+
+## 【2026-12-14】Milestone 1：零侵入换壳引擎、终版矢量图标（含镂空修复）、全量文案去 Mika 与三端检查验收
+
+- **版本号**：`versionName = "0.1.59-oa.1"`（`versionCode = 61`，`applicationId = "ai.openask.app"`，`namespace = "com.wangzan101.mika"`）
+- **所属阶段**：Phase 1（品牌配置与图形管线）+ Phase 2（应用层与全语言去 Mika、更新/语音通道切换、门禁与全量检查）
+
+### ① 本轮做了哪些
+1. **拍板配置与资产落盘**：在 [DECISIONS.md](../DECISIONS.md) 锁定 D12–D17；先使用初期 Muse 资产完成换壳基建后，再整体替换为终版图标套装 `/Users/stark-tw/Downloads/openask-logo-final.zip` 到 [brand/assets/](../../brand/assets/)；创建单一事实源 [brand/openask.yaml](../../brand/openask.yaml)（含 `launcher_bg: "#141414"`）与加载器 [tools/brand/brand_config.py](../../tools/brand/brand_config.py)。
+2. **图标与主题自动化管线**：完成 [tools/brand/build_icons.py](../../tools/brand/build_icons.py)（含 `--self-test`），输出 `#141414` 桌面背景、气泡 `AI` + 暖宣纸内框 + 朱砂 `Ask` 前景、`themes.xml`、文档与桌面栅格资产及中和后的 `wechat_qr.jpg`；并针对原包 `ic_notification.xml` 内框与 `Ask` 同为纯白会糊成一片的问题，自动将 `Ask` 烘焙为根坐标并与内框合并为 `android:fillType="evenOdd"` 反白镂空，同时同步生成 Android 13+ `mika_launcher_monochrome.xml`。
+3. **零侵入换壳脚本与残留扫描**：完成幂等脚本 [tools/brand/apply_brand.py](../../tools/brand/apply_brand.py) 与基于 Kotlin 词法器的 [tools/brand/check_residue.py](../../tools/brand/check_residue.py)：
+   - 切换 Gradle `applicationId`/`versionName`/`versionCode`、移除 `app/signing/mika.lineage`、支持 `-oa.N` 发版校验；
+   - 默认强调色改为 `Graphite`；改版 `AboutScreen`（新增 `Official website` `https://openask.ai`、关闭微信群二维码与 X 行、改页脚）与 `AutomaticUpdates` 默认 `enabled = false`；
+   - 将更新探测、APK 下载、诊断链接、语音模型目录切换至 `tongwei0715/openask`；更新 `NOTICE`/`THIRD_PARTY_NOTICES.md`/`LicensesScreen`；
+   - 替换全部 13 种 UI 语言 XML 展示文案（含波斯语/阿拉伯语音译及 `about_website`/`about_data_note`/`chat_example_follow*`）、公共导出目录（`*/OpenAsk`）、Prompts/Skills/Knowledge 文档、应用层及 52 个经审计的 `core/src/main/kotlin/` 纯展示常量与包名前缀（`NoticeFilter.SELF_PREFIX`、`PersonaPrompt.DEFAULT_NICKNAME`）；
+   - 将所有配套改动（含 24 个 app 单测与 18+ 个 core 单测）同步注册进 `apply_brand.py`，确保 `--verify` 零差异可重放。
+4. **快照更新与全量验证通过**：重生成并全量核对 `loop-snapshots/`（16 文件）、`prompt-surface/`（20 文件）与 `prompts/golden/`（7 文件）确认无非品牌行为漂移后，按序跑通全部验证套件（新 Logo 替换后已再次跑通 `build_icons --self-test`、`apply_brand --verify`、`check_residue` 与 `./tools/check.sh app`）：
+   - `python3 tools/brand/build_icons.py --self-test` & `python3 tools/brand/apply_brand.py --verify`：通过（zero diff，exit 0）
+   - `python3 tools/brand/check_residue.py`：0 unallowlisted hits（exit 0）
+   - `./tools/check.sh core`：通过（`:core:repoTest` 66 tests / 0 fail；`:core:test` 5,366 tests / 0 fail / 4 skipped，新 Logo 仅改 `app/` 资源与文档媒体，未触及 `core/`）
+   - `./tools/check.sh cli`：通过（含 `:core:cliContractTest`、`:core:cliTest`、`translations.py check` 5,616 条目/13 语言、`tools/*` 与 `plugins` Python 单测）
+   - `./tools/check.sh app`：通过（`:app:testDebugUnitTest` 5,133 tests / 0 fail、`:app:assembleDebug`、`:app:compileDebugAndroidTestKotlin`、`:app:lintDebug`）
+   - `aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk`：确认 `package: name='ai.openask.app' versionCode='61' versionName='0.1.59-oa.1'`、`application-label:'OpenAsk'`（大小 `184,731,042` 字节）。
+5. **协作文档收敛与 SOP 标准化**：淘汰 5 份过时/重复文档（`mika*.md`、`PLAN.md`、`openask-rebrand-audit-report.md`），合并消歧 `DECISIONS.md` D7/D15，并将每日开工、打包校验、完工门禁与上游升级沉淀进 [PROJECT_DEV_SPEC.md](../../PROJECT_DEV_SPEC.md) 四大 SOP（全仓文档由 10 份精简为 6 份，零重叠）。
+
+### ② 哪些没做好 / 踩坑经验总结
+1. **单色图标同色叠压问题**：新 Logo 源文件 `ic_notification.xml` 把 `Ask` 组和内侧圆角矩形都填成 `#FFFFFFFF`，在通知栏纯白模式下文字会完全融进底框；通过把 `<group>` 坐标变换直接烘焙进 `<path>` 并加上 `android:fillType="evenOdd"` 才在 24dp 通知栏与 Android 13+ `<monochrome>` 图层下形成清晰反白镂空。
+2. **`replace_pairs` 前缀 URL 误跳过**：早期 `if new in updated: continue` 逻辑在文件同时包含 `https://github.com/...`（先替换）与无协议头 `github.com/...`（后替换）时会误判“已存在”而跳过第二条，导致 `VoicePackInstallerTest` 9 条失败；改为仅当 `old in new` 时用 `new in updated` 判重后根治。
+3. **Kotlin 词法切分扫描**：`check_residue.py` 初版把注释和正则字面量扫成误报，改写字符级词法器（识别 `//`、嵌套 `/* */` 与多引号 raw string）后稳定清零。
+4. **Gradle Daemon 同 JVM 内存踩坑**：同时运行 `:core:test` 与 `:app:testDebugUnitTest` 曾引发 `DaemonDisappearedException`，分开依次执行 `./tools/check.sh core`、`cli`、`app` 后稳定通过。
+
+### ③ 新发现了哪些问题
+1. 本地尚未连接物理手机真机，且 `./tools/check.sh relay`（如适用）与真机 `connectedDebugAndroidTest` / 真实界面冒烟尚未执行；当前仅限本地 Debug 签名包。
+2. Phase 3 安全合规加固（P0/P1 patch 化）、`tools/brand/sync_upstream.sh` 升级脚本、外部 `~/.openask-signing/` 正式发布密钥、新建独立非 fork 仓 `tongwei0715/openask` 及 Phase 5 `openask.ai` 官网尚未实施。
+
+### ④ 下一步的具体解决路径
+1. 主人在真机安装测试 `app/build/outputs/apk/debug/app-debug.apk`，确认桌面图标、通知栏 24dp 图标、Graphite 主题、关于页与核心交互正常；认可后先就地 `git commit` 存档 Milestone 1（仍不 push，或按新仓策略切换）。
+2. 新开会话进入 Milestone 2：按 [openask-safety-compliance-report.md](../research/openask-safety-compliance-report.md) 编写 `brand/patches/` 与 `tools/brand/sync_upstream.sh`，随后完成正式签名与 `openask.ai` 官网重构。
+
+### ⑤ 真机验收结果与版本号
+- **真机验收**：尚未连真机实测；Debug APK 构建（`app/build/outputs/apk/debug/app-debug.apk`）、`aapt2` 清单/标签检验、`check_residue`、`apply_brand --verify`、`core`/`cli`/`app` 全套校验与 Lint 均已在本机通过；**未执行 `git push`**，工作区无任何密钥文件。
+- **当前版本号**：`0.1.59-oa.1`（`versionCode = 61`，基于 `v0.1.59` / `baseline` 未提交修改中）。
+
+---
+
+## 【2026-12-13】阶段 0 + 阶段 1：品牌四件套定稿与动态开发文档体系落盘
+
+- **版本号**：基线未改（`versionName = "0.1.59"`，`versionCode = 60`）
+- **所属阶段**：阶段 0（品牌与 UI 四件套定稿）& 阶段 1（建立三份动态迭代文档与入口打通）
+
+### ① 本轮做了哪些
+1. 完成仓库只读体检，摸清技术栈（Android Kotlin + Jetpack Compose，Gradle 8.7.3，核心逻辑在 `core/`、外壳在 `app/`）、双远程配置（`upstream` 只读、`origin` 待推）以及包名/版本号/图标/主题关键文件位置。
+2. 通过 `/grill-me` 逐项敲定 OpenAsk 品牌四件套，并验收确认了主人用 Muse 制作的全套正式图标资产（`/Users/stark-tw/Downloads/Open Ask App 图标套装.zip`）：
+   - 名称统一 **OpenAsk**（字标 `openask.`），包名 `applicationId = ai.openask.app`（保留 `namespace = com.wangzan101.mika`）。
+   - 版本号规范确定为 `<上游版本>-oa.<迭代号>`（首版规划 `0.1.59-oa.1`，`versionCode` 从 `61` 起递增）。
+   - 正式采用 Muse 套装：**开口 O 环（Open）+ 问号（Ask）+ 朱砂红点（提问瞬间）**；配色为 **墨黑 `#141414` · 暖宣纸 `#F7F3EA` · 朱砂红 `#FF4A1F`**；App 默认强调色同步切换为原版内置 **`Graphite`（墨黑石墨）**。
+3. 落盘三份动态迭代文档（[PROJECT_DEV_SPEC.md](../../PROJECT_DEV_SPEC.md)、[DEVELOPMENT_LOG.md](../../DEVELOPMENT_LOG.md)、[AI_DEV_HANDOFF.md](../../AI_DEV_HANDOFF.md)），更新 [AGENTS.md](../../AGENTS.md) 打通自动加载入口，并在 [.gitignore](../../.gitignore) 补全 `.env` 与签名证书/密钥屏蔽规则。
+4. 验证本机 JDK 17 与 Android SDK 环境，在**源码零改动**下跑通 `./gradlew :app:assembleDebug`（耗时 3m 51s，输出 `app/build/outputs/apk/debug/app-debug.apk`，169M），并完成 `git commit` 存档与 `baseline` 标签标记（未执行 `git push`）。
+
+### ② 哪些没做好 / 踩坑经验总结
+1. **Logo 审美对齐踩坑**：前期 AI/矢量稿一度陷入“泛化单色几何（圆环+小星）”和“过度写实叙事”，未像主人 `wenwenai`（一问一答双气泡）及 Muse 成品（开口 O + `?` + 朱砂点）那样高度凝练且零渐变；**经验**：后续视觉类需求，优先让主人给出标杆或参考意象再出方案，避免盲猜返工。
+2. **Flow 连接中断**：后半程本地 Flow 桥接出现 `fetch failed`（0 credits 消耗未受损失），改用本地 SVG + 视觉 QA 子代理复检补位。
+3. **Android 适配细节预设**：Muse 图标套装内 Android 前景是 PNG 且未带通知栏 24dp 矢量微调与 Android 13+ `<monochrome>` 单色层；后续阶段 3 写生成脚本时，直接解析其 `svg/` 源文件自动生成矢量 XML 并微调 24dp 外环粗细即可完美解决。
+
+### ③ 新发现了哪些问题
+1. 本地 `adb devices` 当前无连接手机，原版基线包 `app-debug.apk` 已编译成功但尚未在物理真机上安装冒烟；且尚未跑 `:core:test`、`:app:testDebugUnitTest` 与 `lintDebug`。
+2. [docs/openask/DECISIONS.md](../DECISIONS.md) 中原有的 **Q1–Q5**（正式远端是否新建独立非 fork 仓 `tongwei0715/openask`、首版安全加固深度、高权限能力默认开关、官网源仓与首版分发对象）仍待新对话启动正式换壳前向主人逐项拍板。
+3. 根目录仍留有启动初期的 3 份模板文档（`mika-开发文档.md`、`mika每日开工文档.md`、`mika每日完工文档.md`）以及调研临时目录 `/Users/stark-tw/orca/workspaces/openask-mika`，本轮遵守安全规则暂未删除或纳入暂存区。
+
+### ④ 下一步的具体解决路径
+1. **新对话开机第一件事**：按 `AGENTS.md` 顺序读完三份动态文档，向主人逐项确认 [DECISIONS.md](../DECISIONS.md) 的 **Q1–Q5**（并可视需要顺手把已编好的原版 `app-debug.apk` 装上真机过一遍）。
+2. 将 `/Users/stark-tw/Downloads/Open Ask App 图标套装.zip` 中的 `svg/` 核心源文件提取归档到 `brand/assets/`。
+3. 按 `docs/openask/PLAN.md`（后已并入 [PROJECT_DEV_SPEC.md](../../PROJECT_DEV_SPEC.md)）的 Phase 1 → Phase 4 小步快跑推进零侵入换壳（`brand/openask.yaml` + `tools/brand/apply_brand.py` + 残留门禁 `check_residue.py` + 更新链路/合规收敛），每步完成再编测试包做真机验收。
+
+### ⑤ 真机验收结果与版本号
+- **真机验收**：本轮已完成原版 `./gradlew :app:assembleDebug` 编译与 `baseline` 标签存档；因尚未开始换壳二开且未连真机，物理真机安装测试延后至新对话（或换壳首包一并实测），**未执行 `git push`**。
+- **当前版本号**：`0.1.59`（`versionCode = 60`，源码零改动；`baseline` 标签已打）。

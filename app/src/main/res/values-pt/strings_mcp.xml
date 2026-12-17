@@ -30,7 +30,7 @@
     <string name="mcp_port_custom">Porta</string>
     <string name="mcp_port_invalid">Insira um número inteiro de 1024 a 65535.</string>
     <string name="mcp_port_apply">Aplicar</string>
-    <string name="mcp_cli_install_prompt">Siga https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md para conectar este computador ao Mika no meu telefone: instale a Skill se você suporta Skills; senão, instale a CLI do Mika se consegue executar comandos; se não, adicione o Mika como servidor MCP conforme a seção MCP. Se o telefone estiver ligado por cabo, use ADB autorizado; se não, o endereço HTTP de Wi-Fi/VPN privada e um arquivo de token privado. Verifique com connect (ou listando as ferramentas MCP). Não envie tarefas ao telefone nem mostre tokens na conversa.</string>
+    <string name="mcp_cli_install_prompt">Siga https://github.com/tongwei0715/openask/blob/main/docs/agent-quickstart.en.md para conectar este computador ao OpenAsk no meu telefone: instale a Skill se você suporta Skills; senão, instale a CLI do OpenAsk se consegue executar comandos; se não, adicione o OpenAsk como servidor MCP conforme a seção MCP. Se o telefone estiver ligado por cabo, use ADB autorizado; se não, o endereço HTTP de Wi-Fi/VPN privada e um arquivo de token privado. Verifique com connect (ou listando as ferramentas MCP). Não envie tarefas ao telefone nem mostre tokens na conversa.</string>
     <string name="mcp_copy_command">Copiar comando</string>
     <string name="mcp_copy_token">Copiar token</string>
     <string name="mcp_history_title">Ver o histórico</string>
@@ -46,7 +46,7 @@
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
     <string name="mcp_task_log_via_relay">Gateway remoto</string>
-    <string name="mcp_intro">As ferramentas de IA do seu computador (como Claude Code ou Codex) podem passar tarefas para o Mika neste telefone, acompanhar o andamento e receber o resultado.</string>
+    <string name="mcp_intro">As ferramentas de IA do seu computador (como Claude Code ou Codex) podem passar tarefas para o OpenAsk neste telefone, acompanhar o andamento e receber o resultado.</string>
     <string name="mcp_never_connected">Nenhum computador conectado ainda</string>
     <string name="mcp_connected">Computador conectado</string>
     <string name="mcp_access_off_sub">Todas as formas de conexão em Permitir computadores estão desativadas, então nenhum computador consegue se conectar. Ative uma.</string>

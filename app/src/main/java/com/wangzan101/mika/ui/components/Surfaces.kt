@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.ui.theme.MikaColors
 import com.wangzan101.mika.ui.theme.MikaIcons
@@ -112,7 +113,7 @@ fun Modifier.pageBackground(color: Color, fade: Brush? = null): Modifier = compo
 /** 卡片的底:白底 + 黑 5% 描边 + 极淡阴影;深色下只有描边。 */
 fun Modifier.cardSurface(colors: MikaColors, shape: Shape = MikaShapes.Card): Modifier =
     (if (colors.cardShadow.alpha > 0f) {
-        shadow(6.dp, shape, clip = false, ambientColor = colors.cardShadow.copy(alpha = 0.45f), spotColor = colors.cardShadow.copy(alpha = 0.16f))
+        shadow(4.dp, shape, clip = false, ambientColor = colors.cardShadow.copy(alpha = 0.20f), spotColor = colors.cardShadow.copy(alpha = 0.12f))
     } else this)
         .background(colors.surface, shape)
         .border(0.5.dp, colors.edge, shape)
@@ -357,6 +358,8 @@ fun GlassBar(
     modifier: Modifier = Modifier,
     backdrop: GlassBackdrop? = null,
     shape: Shape = MikaShapes.Composer,
+    borderColor: Color = MikaTheme.colors.glassEdge,
+    borderWidth: Dp = 0.5.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     val c = MikaTheme.colors
@@ -377,7 +380,7 @@ fun GlassBar(
         }
         Row(
             Modifier.fillMaxWidth().background(if (backdrop != null) c.glass else c.surface)
-                .border(0.5.dp, c.glassEdge, shape)
+                .border(borderWidth, borderColor, shape)
                 .heightIn(min = MikaSize.Composer).padding(6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),

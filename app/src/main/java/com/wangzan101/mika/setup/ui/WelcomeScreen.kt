@@ -2,6 +2,7 @@ package com.wangzan101.mika.setup.ui
 
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +27,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import com.wangzan101.mika.ui.components.OpenAskBrandPill
 import com.wangzan101.mika.ui.components.rememberMikaLogoPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,11 +43,16 @@ import com.wangzan101.mika.ui.components.ProgressDots
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
 
 /** 上手第一步:说清 Mika 是什么、能做哪几类事,开始前要做的两件事和大概时间。 */
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
+    OpenAskWelcomeScreen(onStart)
+}
+
+@Composable
+@Suppress("unused")
+private fun LegacyWelcomeScreen(onStart: () -> Unit) {
     val c = MikaTheme.colors
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)) {
@@ -52,12 +60,16 @@ fun WelcomeScreen(onStart: () -> Unit) {
                 Column(Modifier.fillMaxWidth().padding(top = 40.dp, start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Image(
                         rememberMikaLogoPainter(), null,
-                        Modifier.size(76.dp).shadow(14.dp, LogoShape, clip = false).clip(LogoShape),
+                        Modifier.size(76.dp)
+                            .shadow(12.dp, LogoShape, clip = false, ambientColor = c.floatShadow.copy(alpha = 0.25f), spotColor = c.floatShadow.copy(alpha = 0.25f))
+                            .clip(LogoShape)
+                            .border(0.5.dp, c.edge, LogoShape),
                         contentScale = ContentScale.Crop,
                     )
-                    Text(WelcomeCopy.TITLE, Modifier.padding(top = 20.dp), style = MikaType.LargeTitle, color = c.ink, textAlign = TextAlign.Center)
+                    OpenAskBrandPill(Modifier.padding(top = 14.dp))
+                    Text(WelcomeCopy.TITLE, Modifier.padding(top = 10.dp), style = MikaType.LargeTitle, color = c.ink, textAlign = TextAlign.Center)
                     Text(
-                        WelcomeCopy.LEAD, Modifier.padding(top = 8.dp),
+                        WelcomeCopy.LEAD, Modifier.padding(top = 8.dp).widthIn(max = 300.dp),
                         style = MikaType.Value, color = c.ink2, textAlign = TextAlign.Center,
                     )
                 }
@@ -81,7 +93,7 @@ fun WelcomeScreen(onStart: () -> Unit) {
 private fun Feature(icon: ImageVector, title: String, body: String, first: Boolean) {
     val c = MikaTheme.colors
     Column {
-        if (!first) Hairline(start = 0.dp)
+        if (!first) Hairline(start = 60.dp)
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             IconTile(icon)
             Column(Modifier.weight(1f)) {
@@ -92,7 +104,7 @@ private fun Feature(icon: ImageVector, title: String, body: String, first: Boole
     }
 }
 
-private val LogoShape = RoundedCornerShape(MikaRadius.Bubble)
+private val LogoShape = RoundedCornerShape(21.dp)
 
 /** 欢迎页的文字。 */
 object WelcomeCopy {

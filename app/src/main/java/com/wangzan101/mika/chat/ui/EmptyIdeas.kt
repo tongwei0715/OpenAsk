@@ -101,7 +101,8 @@ internal fun loadEmptyIdeas(context: Context, random: Random): EmptyIdeas {
         val task = RecommendedTask("promo-$i", p.title, p.prompt)
         val (key, icon) = when (p.kind) {
             ChatCopy.ExampleKind.Web -> "site:github" to siteTile(context, R.drawable.ic_site_github)
-            ChatCopy.ExampleKind.Follow -> when {
+            ChatCopy.ExampleKind.Follow -> if (com.wangzan101.mika.about.MikaLinks.X.isBlank()) null to iconOf(context.packageName)
+            else when {
                 zh -> "com.xingin.xhs".let { k -> k to (iconOf(k) ?: return@mapIndexedNotNull null) }
                 installed("com.twitter.android") -> "com.twitter.android".let { k -> k to iconOf(k) }
                 else -> "site:x" to siteTile(context, R.drawable.ic_site_x)
@@ -166,7 +167,7 @@ private fun renderIcon(d: android.graphics.drawable.Drawable): Bitmap {
 }
 
 /** Mika 自己(以及开发版、测试版)不进星云,中间已经是它了。 */
-private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("com.wangzan101.mika")
+private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("ai.openask.app")
 
 /** 网站标志画成一块深色底的方图标,和 App 图标一起放进星云。 */
 private fun siteTile(context: Context, res: Int): ImageBitmap = icons.getOrPut("site:$res") {

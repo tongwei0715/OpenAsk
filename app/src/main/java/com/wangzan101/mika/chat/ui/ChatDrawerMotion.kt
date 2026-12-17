@@ -28,6 +28,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -128,7 +130,7 @@ internal fun rememberChatDrawerState(initial: DrawerValue = DrawerValue.Closed):
     return state
 }
 
-/** 侧栏在下、聊天卡片在上;手势、RTL、返回可访问性和点击收起共用同一份位置。 */
+/** 聊天页在下、遮罩居中、侧栏覆盖在上;手势、RTL、返回可访问性和点击收起共用同一份位置。 */
 @Composable
 internal fun ChatNavigationDrawer(
     drawerContent: @Composable () -> Unit,
@@ -137,6 +139,7 @@ internal fun ChatNavigationDrawer(
     gesturesEnabled: Boolean,
     contentOffset: () -> Float,
     onDismiss: () -> Unit,
+    scrimColor: Color = Color.Black.copy(alpha = 0.32f),
     content: @Composable () -> Unit,
 ) {
     val title = stringResource(R.string.chat_menu)
@@ -150,6 +153,16 @@ internal fun ChatNavigationDrawer(
         startDragImmediately = drawerState.drag.isAnimationRunning,
         onDragStopped = { drawerState.settle(it) },
     )) {
+        content()
+        // 遮罩随展开进度渐暗,绘制阶段读位移不触发重组;展开后整屏承接点击收起,不穿透到聊天页。
+        Box(Modifier.fillMaxSize().drawBehind {
+            val w = drawerState.widthPx
+            val progress = if (w > 0) (contentOffset() / w).coerceIn(0f, 1f) else 0f
+            if (progress > 0f) drawRect(scrimColor, alpha = progress)
+        }.then(if (drawerState.isOpen || drawerState.targetValue == DrawerValue.Open) Modifier.clickable(
+            interactionSource = remember { MutableInteractionSource() }, indication = null,
+            enabled = gesturesEnabled, role = Role.Button, onClickLabel = collapse,
+        ) { onDismiss() }.semantics { contentDescription = collapse } else Modifier))
         Box(Modifier.onSizeChanged { drawerState.resize(it.width) }.offset {
             val offset = drawerState.currentOffset
             IntOffset(if (offset.isFinite()) offset.roundToInt() else if (drawerState.isOpen) 0 else -drawerState.widthPx, 0)
@@ -160,14 +173,5 @@ internal fun ChatNavigationDrawer(
                 true
             }
         }) { drawerContent() }
-        content()
-        if (drawerState.isOpen) {
-            Box(Modifier.fillMaxSize().offset {
-                IntOffset(contentOffset().roundToInt(), 0)
-            }.clickable(
-                interactionSource = remember { MutableInteractionSource() }, indication = null,
-                enabled = gesturesEnabled, role = Role.Button, onClickLabel = collapse,
-            ) { onDismiss() }.semantics { contentDescription = collapse })
-        }
     }
 }

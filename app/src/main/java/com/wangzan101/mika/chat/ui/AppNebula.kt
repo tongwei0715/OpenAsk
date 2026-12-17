@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -30,11 +31,13 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import com.wangzan101.mika.ui.components.rememberMikaLogoPainter
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.ui.theme.MikaColors
 import com.wangzan101.mika.ui.theme.MikaTheme
 import kotlinx.coroutines.flow.first
 import kotlin.math.PI
@@ -90,17 +93,26 @@ internal fun AppNebula(
     }
     val colors = MikaTheme.colors
     val logo = rememberMikaLogoPainter()
+    val density = LocalDensity.current
+    val orbitStroke = remember(density) {
+        val u = with(density) { 1.dp.toPx() }
+        Stroke(width = u, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * u, 4 * u), 0f))
+    }
+    val centerBorderStroke = remember(density) {
+        Stroke(width = with(density) { 0.75.dp.toPx() })
+    }
     Canvas(
         modifier.testTag("empty-nebula").pointerInput(sim) {
             detectTapGestures { pos -> sim.hit(pos)?.let { node -> sim.tap(node); tap(node.app) } }
         },
     ) {
         if (frame < 0) return@Canvas // 读一下 frame:每帧重画
-        drawNebula(sim, colors.isDark, logo)
+        drawNebula(sim, colors, logo, orbitStroke, centerBorderStroke)
     }
 }
 
 private const val TILT = 0.42f
+private val ORBIT_SCALES = floatArrayOf(1f, 1.28f)
 private val desaturate = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.28f) })
 
 private class Node(val app: NebulaApp, val x: Float, val y: Float, val z: Float) {
@@ -220,7 +232,10 @@ private class NebulaSim(apps: List<NebulaApp>, promos: List<Promo>, private val 
     }?.node
 }
 
-private fun DrawScope.drawNebula(sim: NebulaSim, dark: Boolean, logo: Painter) {
+private fun DrawScope.drawNebula(
+    sim: NebulaSim, colors: MikaColors, logo: Painter, orbitStroke: Stroke, centerBorderStroke: Stroke,
+) {
+    val dark = colors.isDark
     val unit = 1.dp.toPx()
     val radius = min(size.width * 0.34f, size.height * 0.36f)
     val k = radius / (132 * unit) // demo 里 132dp 的球,其他尺寸按它等比缩放
@@ -233,8 +248,8 @@ private fun DrawScope.drawNebula(sim: NebulaSim, dark: Boolean, logo: Painter) {
     }.sortedBy { it.z }
     sim.spots = spots
 
-    // 底:一层很淡的紫晕;打开过的 App 把自己的颜色晕在身后
-    drawCircle(Brush.radialGradient(listOf(Color(0xFF786EFF).copy(alpha = if (dark) 0.10f else 0.07f), Color.Transparent), Offset(cx, cy), radius * 1.5f), radius * 1.5f, Offset(cx, cy))
+    // 底:一层品牌强调晕;打开过的 App 把自己的颜色晕在身后
+    drawCircle(Brush.radialGradient(listOf(colors.accent.copy(alpha = if (dark) 0.22f else 0.14f), Color.Transparent), Offset(cx, cy), radius * 1.5f), radius * 1.5f, Offset(cx, cy))
     spots.forEach { s ->
         val o = s.node.open
         if (o < 0.02f) return@forEach
@@ -247,28 +262,29 @@ private fun DrawScope.drawNebula(sim: NebulaSim, dark: Boolean, logo: Painter) {
         val (x, y, z) = sim.rotate(st.x, st.y, st.z)
         if (z < -0.2f) return@forEach
         val a = (0.25f + 0.5f * (z + 1) / 2) * (0.6f + 0.4f * sin(sim.breath * 1.3f + st.tw))
-        drawCircle(if (dark) Color.White.copy(alpha = a * 0.7f) else Color(0xFF5A5A6E).copy(alpha = a * 0.45f), st.r * unit * 0.8f, Offset(cx + x * radius, cy + y * radius))
+        drawCircle(if (dark) Color.White.copy(alpha = a * 0.7f) else colors.ink2.copy(alpha = a * 0.45f), st.r * unit * 0.8f, Offset(cx + x * radius, cy + y * radius))
     }
 
-    // 轨道细环
-    val ring = if (dark) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.05f)
-    listOf(1f, 1.28f).forEach { f ->
+    // 轨道虚线细环
+    val ring = colors.accent.copy(alpha = if (dark) 0.24f else 0.16f)
+    for (f in ORBIT_SCALES) {
         val w = radius * f
         val h = w * sin(TILT) * 1.05f
-        drawOval(ring, Offset(cx - w, cy - h), Size(w * 2, h * 2), style = Stroke(unit))
+        drawOval(ring, Offset(cx - w, cy - h), Size(w * 2, h * 2), style = orbitStroke)
     }
 
     val iconBase = 38 * unit * k
     sim.iconBase = iconBase
-    spots.filter { it.z < 0 }.forEach { drawNode(it, iconBase, unit, dark) }
-    drawCenter(cx, cy, k, unit, dark, sim.breath, logo)
+    spots.filter { it.z < 0 }.forEach { drawNode(it, iconBase, unit, colors) }
+    drawCenter(cx, cy, k, unit, colors, sim.breath, logo, centerBorderStroke)
     sim.beam?.let { b -> spots.firstOrNull { it.node === b.node }?.let { drawBeam(cx, cy, it, b, unit) } }
-    spots.filter { it.z >= 0 }.forEach { drawNode(it, iconBase, unit, dark) }
+    spots.filter { it.z >= 0 }.forEach { drawNode(it, iconBase, unit, colors) }
 }
 
 private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
 
-private fun DrawScope.drawNode(s: Spot, base: Float, unit: Float, dark: Boolean) {
+private fun DrawScope.drawNode(s: Spot, base: Float, unit: Float, colors: MikaColors) {
+    val dark = colors.isDark
     val n = s.node
     val o = n.open
     val w = base * s.scale
@@ -296,7 +312,7 @@ private fun DrawScope.drawNode(s: Spot, base: Float, unit: Float, dark: Boolean)
         if (o < 0.98f) {
             drawImage(n.app.icon, IntOffset.Zero, src, dst, dstSize, alpha = a * (if (dark) 0.62f else 0.78f), colorFilter = desaturate, filterQuality = FilterQuality.Medium)
             // 磨砂:像隔着一层玻璃
-            drawRect(if (dark) Color(0xFF1B1B1F).copy(alpha = a * 0.28f) else Color.White.copy(alpha = a * 0.32f), Offset(left, top), Size(w, w))
+            drawRect(if (dark) colors.surface.copy(alpha = a * 0.34f) else Color.White.copy(alpha = a * 0.32f), Offset(left, top), Size(w, w))
         }
         if (o > 0.02f) {
             // 颜色从下往上揭开,边上一道亮线;回落时整体淡出
@@ -319,17 +335,22 @@ private fun DrawScope.drawNode(s: Spot, base: Float, unit: Float, dark: Boolean)
     )
 }
 
-private fun DrawScope.drawCenter(cx: Float, cy: Float, k: Float, unit: Float, dark: Boolean, breath: Float, logo: Painter) {
+private fun DrawScope.drawCenter(
+    cx: Float, cy: Float, k: Float, unit: Float, colors: MikaColors, breath: Float, logo: Painter, borderStroke: Stroke,
+) {
+    val dark = colors.isDark
     val b = (sin(breath) + 1) / 2
     val halo = (80 + b * 10) * unit * k
-    drawCircle(Brush.radialGradient(listOf(if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f), Color.Transparent), Offset(cx, cy), halo), halo, Offset(cx, cy))
+    drawCircle(Brush.radialGradient(listOf(colors.accent.copy(alpha = if (dark) 0.26f else 0.18f), Color.Transparent), Offset(cx, cy), halo), halo, Offset(cx, cy))
     val s = 58 * unit * k
     val shadow = s * 0.9f
     drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = if (dark) 0.45f else 0.18f), Color.Transparent), Offset(cx, cy + 6 * unit), shadow), shadow, Offset(cx, cy + 6 * unit))
-    val shape = Path().apply { addRoundRect(RoundRect(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2, CornerRadius(s * 0.29f))) }
+    val corner = CornerRadius(s * 0.29f)
+    val shape = Path().apply { addRoundRect(RoundRect(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2, corner)) }
     clipPath(shape) {
         translate(cx - s / 2, cy - s / 2) { with(logo) { draw(Size(s, s)) } }
     }
+    drawRoundRect(colors.accent.copy(alpha = if (dark) 0.35f else 0.24f), Offset(cx - s / 2, cy - s / 2), Size(s, s), corner, style = borderStroke)
 }
 
 private fun DrawScope.drawBeam(cx: Float, cy: Float, p: Spot, b: Beam, unit: Float) {

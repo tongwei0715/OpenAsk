@@ -93,10 +93,11 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
 
     // 主模型的备援来自开局那一份快照；运行中改设置只影响下一次任务。
     val chainModels = m.mainFallbacks
+    val evolution = com.wangzan101.mika.evolution.OpenAskEvolutionEngine.get(service)
     val agent = AgentLoop(
         model, tools,
         basePrompt,
-        promptTransform = { promptHook.transform(it) },
+        promptTransform = { evolution.augmentSystemPrompt(promptHook.transform(it), goal = goal) },
         gate = stepGate(ph, taskGate) { dispatcher?.surface }, knowledge = knowledge, screenMaps = memoryRuntime.screenMaps(), sink = sink, trace = trace, installedApps = { apps },
         appKinds = com.wangzan101.mika.cap.phone.SystemAppKinds(service),
         // 选渠道用的事实:装了哪些 App、在 Mika 里登录过哪些网站、有没有内置浏览器(不是主人在说话时不给)
@@ -110,7 +111,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
             )
         },
         maxSteps = env.evalHooks.maxSteps ?: runSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
-        reviewFinalAnswer = false,
+        reviewFinalAnswer = evolution.shouldReviewFinalAnswer(goal),
         inputTimeoutMs = TaskService.INPUT_TIMEOUT_MS,
         // 付款一律先问(确认关卡和 request_confirmation);不再有「自主模式」
         confirmations = ConfirmationGate(),

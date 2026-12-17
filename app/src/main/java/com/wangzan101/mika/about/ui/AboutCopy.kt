@@ -46,6 +46,7 @@ object AboutCopy {
     val DIAGNOSTICS_COPIED: String get() = tr(R.string.diagnostics_copied)
     val DIAGNOSTICS_LOADING: String get() = tr(R.string.diagnostics_loading)
 
+    val WEBSITE: String get() = tr(R.string.about_website)
     val REPO: String get() = tr(R.string.about_repo)
     val GUIDE: String get() = tr(R.string.about_guide)
 

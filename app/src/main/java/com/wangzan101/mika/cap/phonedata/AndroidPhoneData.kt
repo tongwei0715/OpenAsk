@@ -19,15 +19,17 @@ class AndroidPhoneData(
     helper: () -> com.wangzan101.mika.shell.IMikaShell?,
 ) : PhoneDataPort {
     private val app = context.applicationContext
+    private val sensitiveGate = OpenAskSensitiveDataGate.get(app)
     private val shell = ShellBroker(app, runner, helper)
     private val comms = CommsData(app, shell)
     private val calendar = CalendarData(app)
     private val health = HealthData(app)
-    private val device = DeviceData(app, shell)
-    private val notices = NotificationData(app, shell)
+    private val device = DeviceData(app, shell, sensitiveGate)
+    private val notices = NotificationData(app, shell, sensitiveGate)
     private val audio = SystemAudioData(app, shell)
 
     private fun accessFor(kind: String): Access = when {
+        kind == "sms_send" -> Access.SmsSend
         kind.startsWith("sms") -> Access.Sms
         kind.startsWith("call_log") -> Access.CallLog
         kind.startsWith("contact") -> Access.Contacts
@@ -58,47 +60,53 @@ class AndroidPhoneData(
         }
     }
 
-    override suspend fun read(kind: String, args: JsonObject): JsonObject = run(kind) {
-        when (kind) {
-            "sms" -> comms.sms(args)
-            "sms_code" -> comms.smsCode(args)
-            "sms_thread" -> comms.thread(args)
-            "call_log" -> comms.calls(args)
-            "contacts" -> comms.contacts(args)
-            "contact" -> comms.contact(args)
-            "calendar" -> calendar.search(args)
-            "health" -> health.read(args)
-            "media" -> device.media(args)
-            "clipboard" -> device.clipboard()
-            "device_status" -> device.status()
-            "location" -> device.location()
-            "app_usage" -> device.usage(args)
-            "app_storage" -> device.storage(args)
-            "apps" -> device.apps(args)
-            "system_setting" -> device.settingRead(args)
-            "notifications" -> notices.read(args)
-            "system_audio" -> audio.record(args)
-            else -> failResult("bad_kind", "Unknown kind $kind.")
+    override suspend fun read(kind: String, args: JsonObject): JsonObject {
+        sensitiveGate.blockedRead(kind)?.let { return it }
+        return run(kind) {
+            when (kind) {
+                "sms" -> comms.sms(args)
+                "sms_code" -> comms.smsCode(args)
+                "sms_thread" -> comms.thread(args)
+                "call_log" -> comms.calls(args)
+                "contacts" -> comms.contacts(args)
+                "contact" -> comms.contact(args)
+                "calendar" -> calendar.search(args)
+                "health" -> health.read(args)
+                "media" -> device.media(args)
+                "clipboard" -> device.clipboard()
+                "device_status" -> device.status()
+                "location" -> device.location()
+                "app_usage" -> device.usage(args)
+                "app_storage" -> device.storage(args)
+                "apps" -> device.apps(args)
+                "system_setting" -> device.settingRead(args)
+                "notifications" -> notices.read(args)
+                "system_audio" -> audio.record(args)
+                else -> failResult("bad_kind", "Unknown kind $kind.")
+            }
         }
     }
 
-    override suspend fun write(kind: String, args: JsonObject): JsonObject = run(kind) {
-        when (kind) {
-            "sms_insert" -> comms.smsInsert(args)
-            "sms_mark_read" -> comms.smsMarkRead(args)
-            "sms_delete" -> comms.smsDelete(args)
-            "call_log_delete" -> comms.callDelete(args)
-            "contact_save" -> comms.contactSave(args)
-            "contact_delete" -> comms.contactDelete(args)
-            "calendar_save" -> calendar.save(args)
-            "calendar_delete" -> calendar.delete(args)
-            "health_write" -> health.write(args)
-            "clipboard" -> device.clipboardWrite(args)
-            "system_setting" -> device.settingWrite(args)
-            "toggle" -> device.toggle(args)
-            "app" -> device.app(args)
-            "screen" -> device.screen(args)
-            else -> failResult("bad_kind", "Unknown kind $kind.")
+    override suspend fun write(kind: String, args: JsonObject): JsonObject {
+        sensitiveGate.blockedWrite(kind)?.let { return it }
+        return run(kind) {
+            when (kind) {
+                "sms_insert" -> comms.smsInsert(args)
+                "sms_mark_read" -> comms.smsMarkRead(args)
+                "sms_delete" -> comms.smsDelete(args)
+                "call_log_delete" -> comms.callDelete(args)
+                "contact_save" -> comms.contactSave(args)
+                "contact_delete" -> comms.contactDelete(args)
+                "calendar_save" -> calendar.save(args)
+                "calendar_delete" -> calendar.delete(args)
+                "health_write" -> health.write(args)
+                "clipboard" -> device.clipboardWrite(args)
+                "system_setting" -> device.settingWrite(args)
+                "toggle" -> device.toggle(args)
+                "app" -> device.app(args)
+                "screen" -> device.screen(args)
+                else -> failResult("bad_kind", "Unknown kind $kind.")
+            }
         }
     }
 

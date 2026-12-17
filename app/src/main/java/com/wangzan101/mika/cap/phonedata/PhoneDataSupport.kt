@@ -31,6 +31,7 @@ import java.time.format.DateTimeFormatter
  */
 internal enum class Access(val permissions: List<String>, val appOps: List<String> = emptyList(), val vendorPermissions: List<String> = emptyList()) {
     Sms(listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS), listOf("WRITE_SMS")),
+    SmsSend(listOf(Manifest.permission.SEND_SMS)),
     CallLog(listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)),
     Contacts(listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)),
     Calendar(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
@@ -71,8 +72,8 @@ internal fun grantCommands(pkg: String, user: Int, missing: List<String>, appOps
  */
 internal fun <T> requireOtherApps(installed: List<T>, ownPackage: String, name: (T) -> String): List<T> {
     if (installed.none { name(it) != ownPackage }) throw SecurityException(
-        "Android lets Mika see only itself in the installed-apps list: reading the app list is not allowed " +
-            "(some phones have a separate 'read installed apps' permission in Mika's app permissions).",
+        "Android lets OpenAsk see only itself in the installed-apps list: reading the app list is not allowed " +
+            "(some phones have a separate 'read installed apps' permission in OpenAsk's app permissions).",
     )
     return installed
 }

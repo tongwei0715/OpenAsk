@@ -13,6 +13,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -52,10 +54,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.settings.RecommendedTask
+import com.wangzan101.mika.ui.components.DirectionalIcon
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaMotion
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalTime
@@ -70,7 +74,26 @@ internal fun EmptyState(
     conversation: String?,
     modifier: Modifier = Modifier,
     reduceMotion: Boolean = false,
-    /** 输入框此刻有焦点:失焦的那一刻星云就亮回来、示例就回来,不等收键盘的动画放完。 */
+    /** 输入框此刻有焦点:失焦的那一刻恢复完整展示,不等收键盘的动画放完。 */
+    fieldFocused: Boolean = false,
+    onPick: (RecommendedTask) -> Unit,
+) {
+    OpenAskEmptyState(
+        conversation = conversation,
+        modifier = modifier,
+        reduceMotion = reduceMotion,
+        fieldFocused = fieldFocused,
+        onPick = onPick,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+@Suppress("unused")
+private fun LegacyEmptyState(
+    conversation: String?,
+    modifier: Modifier = Modifier,
+    reduceMotion: Boolean = false,
     fieldFocused: Boolean = false,
     onPick: (RecommendedTask) -> Unit,
 ) {
@@ -144,16 +167,18 @@ private fun LinkedIdea(linked: Linked?, reduceMotion: Boolean, onPick: (Linked) 
         val shape = RoundedCornerShape(20.dp)
         Row(
             Modifier.widthIn(max = 340.dp).clip(shape)
-                .background(c.fill)
+                .background(c.surface)
+                .border(0.75.dp, c.accent.copy(alpha = if (c.isDark) 0.28f else 0.18f), shape)
                 .clickable(role = Role.Button) { onPick(item) }
                 .padding(start = 7.dp, end = 10.dp, top = 7.dp, bottom = 7.dp)
                 .testTag("empty-linked-idea"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppMark(item.idea, 26.dp)
+            AppMark(item.idea, 26.dp, tile = c.fill)
             Spacer(Modifier.width(8.dp))
             Text(item.idea.task.title, Modifier.weight(1f, fill = false), style = MikaType.Hint, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Icon(MikaIcons.Chevron, null, Modifier.padding(start = 4.dp).size(12.dp), tint = c.ink3)
+            Box(Modifier.padding(start = 6.dp).size(6.dp).background(OpenAskBrand.spark(c.isDark), CircleShape))
+            DirectionalIcon(MikaIcons.Chevron, null, Modifier.padding(start = 4.dp).size(12.dp), tint = c.accent)
         }
     }
 }

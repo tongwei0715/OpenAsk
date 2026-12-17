@@ -30,7 +30,7 @@
     <string name="mcp_port_custom">المنفذ</string>
     <string name="mcp_port_invalid">أدخل رقمًا صحيحًا من 1024 إلى 65535.</string>
     <string name="mcp_port_apply">تطبيق</string>
-    <string name="mcp_cli_install_prompt">اتبع https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md لتوصيل هذا الكمبيوتر بـ Mika على هاتفي: ثبّت Skill إن كنت تدعم Skills، وإلا فثبّت Mika CLI إن كان بإمكانك تشغيل الأوامر، وإلا فأضف Mika كخادم MCP وفق قسم MCP. إذا كان الهاتف موصولاً بكابل فاستخدم ADB المصرّح به، وإلا فاستخدم عنوان HTTP لشبكة Wi-Fi/VPN الخاصة وملف رمز خاص. تحقّق بالأمر connect (أو بعرض أدوات MCP). لا ترسل مهام إلى الهاتف ولا تعرض الرموز في المحادثة.</string>
+    <string name="mcp_cli_install_prompt">اتبع https://github.com/tongwei0715/openask/blob/main/docs/agent-quickstart.en.md لتوصيل هذا الكمبيوتر بـ OpenAsk على هاتفي: ثبّت Skill إن كنت تدعم Skills، وإلا فثبّت OpenAsk CLI إن كان بإمكانك تشغيل الأوامر، وإلا فأضف OpenAsk كخادم MCP وفق قسم MCP. إذا كان الهاتف موصولاً بكابل فاستخدم ADB المصرّح به، وإلا فاستخدم عنوان HTTP لشبكة Wi-Fi/VPN الخاصة وملف رمز خاص. تحقّق بالأمر connect (أو بعرض أدوات MCP). لا ترسل مهام إلى الهاتف ولا تعرض الرموز في المحادثة.</string>
     <string name="mcp_copy_command">نسخ الأمر</string>
     <string name="mcp_copy_token">نسخ الرمز</string>
     <string name="mcp_history_title">عرض السجل</string>
@@ -46,7 +46,7 @@
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
     <string name="mcp_task_log_via_relay">البوابة البعيدة</string>
-    <string name="mcp_intro">يمكن لأدوات الذكاء الاصطناعي على الكمبيوتر (مثل Claude Code أو Codex) إسناد المهام إلى Mika على هذا الهاتف ومتابعة التقدّم واستلام النتيجة.</string>
+    <string name="mcp_intro">يمكن لأدوات الذكاء الاصطناعي على الكمبيوتر (مثل Claude Code أو Codex) إسناد المهام إلى OpenAsk على هذا الهاتف ومتابعة التقدّم واستلام النتيجة.</string>
     <string name="mcp_never_connected">لم يتصل أي كمبيوتر بعد</string>
     <string name="mcp_connected">الكمبيوتر متصل</string>
     <string name="mcp_access_off_sub">كل طرق الاتصال ضمن «السماح لأجهزة الكمبيوتر» متوقفة، لذا لا يمكن لأي كمبيوتر الاتصال. فعّل إحداها.</string>

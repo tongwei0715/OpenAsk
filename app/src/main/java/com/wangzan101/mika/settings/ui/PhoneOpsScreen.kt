@@ -57,7 +57,7 @@ import com.wangzan101.mika.core.cap.phone.OperatingPace
  * - 熄屏和锁屏时:见 ScreenOffSetup.kt。
  * - 页底一张卡:自动跳过开屏广告(你自己打开 App 时生效)、文件夹(Mika 能读的文件夹)、兼容性自检。
  * 保持在线那几项(替我打开无障碍、不受省电限制、重启后自动恢复、自动打开无线调试)一直开着,不给开关;
- * 手机数据的权限连上后自动补齐,也不占一行。
+ * 敏感手机数据(短信验证码、剪贴板)读取由下方显式开关控制(默认关闭),其余按需权限在调用具体工具时申请。
  */
 @Composable
 fun PhoneOpsScreen(
@@ -93,6 +93,11 @@ fun PhoneOpsScreen(
     pocketAvailable: Boolean = false,
     /** 「熄屏和锁屏时」一组(自动解锁、电池、精确闹钟),排在连接方式下面;安卓 12 以下也显示,提醒照样要靠它按时响。 */
     screenOff: (@Composable () -> Unit)? = null,
+    /** OpenAsk P0-4: 敏感数据（短信验证码/剪贴板）读取显式开关，默认关闭。 */
+    allowSmsRead: Boolean = false,
+    onAllowSmsRead: ((Boolean) -> Unit)? = null,
+    allowClipboardRead: Boolean = false,
+    onAllowClipboardRead: ((Boolean) -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onRefreshShizuku() }
@@ -107,6 +112,33 @@ fun PhoneOpsScreen(
             WorkRows(blockedApps, onOpenAppAccess, folders, onOpenFolders, operatingPace, onOpenPace, pocketAvailable)
         }
         screenOff?.invoke()
+        if (onAllowSmsRead != null || onAllowClipboardRead != null) {
+            GroupLabel(stringResource(R.string.openask_sensitive_data_group))
+            GroupCard {
+                var first = true
+                fun takeFirst(): Boolean = first.also { first = false }
+                onAllowSmsRead?.let { change ->
+                    val label = stringResource(R.string.openask_allow_sms_read)
+                    ListRow(
+                        MikaIcons.Message, label, stringResource(R.string.openask_allow_sms_read_sub), first = takeFirst(),
+                        onClick = { change(!allowSmsRead) },
+                        modifier = Modifier.focusHighlightTarget(SettingsFocusKey.OPENASK_ALLOW_SMS_READ).testTag("openask-allow-sms-read"),
+                    ) {
+                        MikaSwitch(allowSmsRead, change, Modifier.semantics { contentDescription = label })
+                    }
+                }
+                onAllowClipboardRead?.let { change ->
+                    val label = stringResource(R.string.openask_allow_clipboard_read)
+                    ListRow(
+                        MikaIcons.Doc, label, stringResource(R.string.openask_allow_clipboard_read_sub), first = takeFirst(),
+                        onClick = { change(!allowClipboardRead) },
+                        modifier = Modifier.focusHighlightTarget(SettingsFocusKey.OPENASK_ALLOW_CLIPBOARD_READ).testTag("openask-allow-clipboard-read"),
+                    ) {
+                        MikaSwitch(allowClipboardRead, change, Modifier.semantics { contentDescription = label })
+                    }
+                }
+            }
+        }
         // 不常改的几项合成一张卡,不另起组标题
         val splash = if (modern) onSplashSkip else null
         if (splash != null || modern) GroupCard(Modifier.padding(top = 12.dp)) {

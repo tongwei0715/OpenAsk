@@ -889,7 +889,10 @@ private fun MikaRoot(
             com.wangzan101.mika.settings.ui.models.VendorDirectoryRequest.pending.value = ask
             nav.push(Route.Models)
         })
-        Route.VoicePacks -> com.wangzan101.mika.voice.ui.VoicePacksScreen(onBack = back)
+        Route.VoicePacks -> com.wangzan101.mika.voice.ui.VoicePacksScreen(
+            onBack = back,
+            filter = { !com.wangzan101.mika.voice.ondevice.OnDeviceCatalog.isTtsFamily(it.family) },
+        )
         Route.MiniApps -> {
             val draft = androidx.compose.ui.res.stringResource(R.string.miniapp_new_draft)
             // 「新建」:开一个新对话,输入框预填「帮我做一个小应用：」,和别处预填文字走同一条路

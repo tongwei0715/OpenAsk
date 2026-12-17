@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch, describe and publish Mika's offline voice-recognition packs.
+"""Fetch, describe and publish OpenAsk's offline voice-recognition packs.
 
 packs.json (next to this script) is the hand-edited source of truth: which model files, pinned to
 which HuggingFace commit, with their expected size and SHA-256. From it this script:
@@ -30,11 +30,11 @@ CATALOG_FILE = REPO_ROOT / "app" / "src" / "main" / "assets" / "voice-models" / 
 DEFAULT_CACHE = Path.home() / ".cache" / "mika-voice-models"
 
 SCHEMA = 1
-GITHUB_REPO = "wangzan101/Mika"
+GITHUB_REPO = "tongwei0715/openask"
 RELEASE_TAG = "voice-models-v1"
 RELEASE_URL = f"https://github.com/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/"
 TAG_PATTERN = re.compile(r"voice-models-v[0-9]+")
-USER_AGENT = "mika-voice-models-publish"
+USER_AGENT = "openask-voice-models-publish"
 CHUNK = 1 << 20
 
 PACK_FIELDS = ["id", "version", "backend", "family", "displayName", "languages", "recommendedFor"]
@@ -264,7 +264,7 @@ def upload_args(tag):
         "--prerelease",
         "--latest=false",
         "--title", f"Voice models ({tag})",
-        "--notes", "Offline speech-recognition model files for Mika. Not an app release; "
+        "--notes", "Offline speech-recognition model files for OpenAsk. Not an app release; "
         "the app downloads these by the hashes in its bundled catalog.json.",
     ]
     return argv

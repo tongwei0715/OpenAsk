@@ -87,7 +87,8 @@ class SherpaOnnxBackend : OnDeviceSttBackend {
         private const val SENSE_VOICE = "sense_voice"
         private const val WHISPER = "whisper"
         private const val DOLPHIN = "dolphin"
-        private val FAMILIES = setOf(SENSE_VOICE, WHISPER, DOLPHIN)
+        private const val VITS_MELO = "vits_melo"
+        private val FAMILIES = setOf(SENSE_VOICE, WHISPER, DOLPHIN, VITS_MELO)
 
         /** 按 family 把包里的文件(按 role)填进模型配置;语言先留空(自动),每次识别再指定。 */
         internal fun modelConfig(pack: InstalledVoicePack, options: EngineOptions): OfflineModelConfig {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,28 +42,24 @@ import dev.chrisbanes.haze.hazeEffect
 private val PillShape = RoundedCornerShape(percent = 50)
 
 /**
- * 侧栏最底下的一条:搜索框和新对话两块玻璃,悬在对话列表上面,对话从下面滚过时透过玻璃模糊可见。
- * 正在搜索([searching])时键盘在下面,换成普通浅灰底的搜索框,右边是「取消」。
- * 还没有对话([canSearch] 为假)时只留新对话,靠右。
+ * 侧栏底部搜索栏：Material 3 胶囊输入框；正在搜索([searching])时使用抽屉底色托底，右侧显示「取消」。
  */
 @Composable
 internal fun DrawerBottomBar(
-    haze: HazeState,
     searching: Boolean,
     canSearch: Boolean,
     query: String,
     onQueryChange: (String) -> Unit,
     onFocusChange: (Boolean) -> Unit,
     onCancel: () -> Unit,
-    settingsDot: Boolean,
-    onSettings: () -> Unit,
+    containerColor: Color = MikaTheme.colors.bg,
     modifier: Modifier = Modifier,
 ) {
     val c = MikaTheme.colors
     Row(
         modifier.fillMaxWidth()
-            .then(if (searching) Modifier.background(c.bg) else Modifier)
-            // 搜索框和设置的外沿和当前对话的浅灰底一样宽
+            .then(if (searching) Modifier.background(containerColor) else Modifier)
+            // 搜索框外沿和当前对话的胶囊底色对齐
             .padding(start = DrawerRowOuter, end = DrawerRowOuter, top = 8.dp, bottom = 12.dp)
             .testTag("drawer-bottom"),
         verticalAlignment = Alignment.CenterVertically,
@@ -74,9 +69,10 @@ internal fun DrawerBottomBar(
             val source = remember { MutableInteractionSource() }
             DrawerSearchField(
                 query, onQueryChange,
-                Modifier.weight(1f).then(
-                    if (searching) Modifier.clip(PillShape).background(c.fill) else Modifier.glass(haze, PillShape, source),
-                ),
+                Modifier.weight(1f)
+                    .clip(PillShape)
+                    .background(if (searching) c.fill else c.surface)
+                    .border(0.5.dp, c.edge, PillShape),
                 onFocusChange = onFocusChange,
                 interactionSource = source,
             )
@@ -85,9 +81,6 @@ internal fun DrawerBottomBar(
             TextButton(onClick = onCancel, modifier = Modifier.testTag("drawer-search-cancel")) {
                 Text(stringResource(R.string.cancel), style = MikaType.Body, color = c.ink)
             }
-        } else {
-            // 设置在右下角:用得最少,但习惯在底部找它
-            SettingsButton(haze, dot = settingsDot, onClick = onSettings)
         }
     }
 }

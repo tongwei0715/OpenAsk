@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="device_dirs_title">الوصول إلى المجلدات</string>
-    <string name="device_dirs_group">المجلدات التي يقرأها Mika</string>
+    <string name="device_dirs_group">المجلدات التي يقرأها OpenAsk</string>
     <string name="device_dirs_entry">الوصول إلى المجلدات</string>
     <string name="device_dirs_add">إضافة مجلد</string>
     <string name="device_dirs_recursive">يشمل المجلدات الفرعية</string>
@@ -13,7 +13,7 @@
     <string name="device_dirs_path_invalid">أدخل مجلدًا في التخزين المشترك، مثل /sdcard/Download</string>
     <string name="device_dirs_save">حفظ</string>
     <string name="device_dirs_cancel">إلغاء</string>
-    <string name="device_dirs_footer">يمكن لـ Mika قراءة المجلدات المختارة، وحفظ النص في التي تسمح بالكتابة.</string>
+    <string name="device_dirs_footer">يمكن لـ OpenAsk قراءة المجلدات المختارة، وحفظ النص في التي تسمح بالكتابة.</string>
     <string name="device_dirs_write_failed">تعذر حفظ إعدادات المجلدات. أعد تشغيل التطبيق وحاول مجدداً.</string>
     <plurals name="device_dirs_count">
         <item quantity="zero">%1$d مجلدات</item>

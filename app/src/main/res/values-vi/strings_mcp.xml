@@ -30,7 +30,7 @@
     <string name="mcp_port_custom">Cổng</string>
     <string name="mcp_port_invalid">Nhập một số nguyên từ 1024 đến 65535.</string>
     <string name="mcp_port_apply">Áp dụng</string>
-    <string name="mcp_cli_install_prompt">Làm theo https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md để kết nối máy tính này với Mika trên điện thoại của tôi: nếu hỗ trợ Skill thì cài Skill; nếu không nhưng chạy được lệnh thì cài Mika CLI; nếu cũng không thì thêm Mika làm máy chủ MCP theo mục MCP. Nếu điện thoại cắm cáp thì dùng ADB đã cấp quyền; nếu không thì dùng địa chỉ HTTP Wi-Fi/VPN riêng và tệp token riêng tư. Kiểm tra bằng connect (hoặc liệt kê công cụ MCP). Không gửi việc cho điện thoại và không dán token vào cuộc trò chuyện.</string>
+    <string name="mcp_cli_install_prompt">Làm theo https://github.com/tongwei0715/openask/blob/main/docs/agent-quickstart.en.md để kết nối máy tính này với OpenAsk trên điện thoại của tôi: nếu hỗ trợ Skill thì cài Skill; nếu không nhưng chạy được lệnh thì cài OpenAsk CLI; nếu cũng không thì thêm OpenAsk làm máy chủ MCP theo mục MCP. Nếu điện thoại cắm cáp thì dùng ADB đã cấp quyền; nếu không thì dùng địa chỉ HTTP Wi-Fi/VPN riêng và tệp token riêng tư. Kiểm tra bằng connect (hoặc liệt kê công cụ MCP). Không gửi việc cho điện thoại và không dán token vào cuộc trò chuyện.</string>
     <string name="mcp_copy_command">Sao chép lệnh</string>
     <string name="mcp_copy_token">Sao chép token</string>
     <string name="mcp_history_title">Xem lịch sử</string>
@@ -46,7 +46,7 @@
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
     <string name="mcp_task_log_via_relay">Cổng từ xa</string>
-    <string name="mcp_intro">Công cụ AI trên máy tính (như Claude Code, Codex) có thể giao việc cho Mika trên điện thoại này, theo dõi tiến độ và nhận kết quả.</string>
+    <string name="mcp_intro">Công cụ AI trên máy tính (như Claude Code, Codex) có thể giao việc cho OpenAsk trên điện thoại này, theo dõi tiến độ và nhận kết quả.</string>
     <string name="mcp_never_connected">Chưa kết nối máy tính nào</string>
     <string name="mcp_connected">Đã kết nối máy tính</string>
     <string name="mcp_access_off_sub">Mọi cách kết nối trong Cho phép máy tính đều đang tắt nên máy tính không kết nối được. Hãy bật một cách.</string>

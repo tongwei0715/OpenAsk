@@ -58,7 +58,7 @@ internal fun SpeechInputPage(
     val scope = rememberCoroutineScope()
     val environment = remember { VoiceModelEnvironment.get(context) }
     val voiceVm = rememberVoiceCatalogViewModel(environment)
-    val packsVm = remember { VoicePacksViewModel.forApp(context, scope) }
+    val packsVm = remember { VoicePacksViewModel.forApp(context, scope) { !com.wangzan101.mika.voice.ondevice.OnDeviceCatalog.isTtsFamily(it.family) } }
     val packCards by packsVm.cards.collectAsState()
     // 语音包可能在语音包页刚下好、删掉:回到这一页时重看
     val resumed = rememberResumeCount()

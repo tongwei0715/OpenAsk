@@ -50,6 +50,7 @@ import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.voice.model.CallEngine
 import com.wangzan101.mika.voice.model.SttSelection
 import com.wangzan101.mika.voice.model.SttSelectionController
+import com.wangzan101.mika.voice.model.TtsProtocol
 import com.wangzan101.mika.voice.model.TtsSelectionController
 import com.wangzan101.mika.voice.model.VoiceCapability
 import com.wangzan101.mika.voice.model.VoiceCatalogSnapshot
@@ -164,7 +165,7 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
                 )
                 val own = s.callTts
                 val model = snapshot.modelOf(own)
-                if (own != null && model != null) {
+                if (own != null && model != null && model.tts?.protocol != TtsProtocol.OnDevice) {
                     GroupCard(Modifier.padding(top = 8.dp)) {
                         ListRow(null, stringResource(R.string.voice_voice), first = true, onClick = { voicesOpen = true },
                             modifier = Modifier.testTag("call-voice-tts-voice")) {

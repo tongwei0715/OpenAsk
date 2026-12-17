@@ -96,7 +96,15 @@ class VoicePackInstaller(
         val settings = mirrors()
         val release = catalog.releaseUrl(entry, file)
         val upstream = catalog.upstreamUrl(entry, file)
-        val candidates = UpdateMirrors.candidates(release, settings).map { it to release } + (upstream to upstream)
+        val hfMirror = if (settings.enabled && upstream.startsWith("https://huggingface.co/")) {
+            val mirrored = "https://hf-mirror.com/" + upstream.removePrefix("https://huggingface.co/")
+            mirrored to mirrored
+        } else null
+        val candidates = buildList {
+            addAll(UpdateMirrors.candidates(release, settings).map { it to release })
+            if (hfMirror != null) add(hfMirror)
+            add(upstream to upstream)
+        }
         return candidates.filter { (url, official) ->
             try {
                 DownloadUrls.requireTrusted(url, official, settings.mirrors, null)
@@ -205,6 +213,7 @@ class VoicePackInstaller(
         try {
             download.join(key(entry))
             engines.release(entry.id)
+            SherpaOnnxTtsEngines.shared.release(entry.id)
             withContext(io) {
                 try {
                     store.abandon(entry)
@@ -275,6 +284,7 @@ class VoicePackInstaller(
         }
         voiceCatalog.installVoicePack(entry)
         engines.release(entry.id)
+        SherpaOnnxTtsEngines.shared.release(entry.id)
     }
 
     /** 流的内容写进 [target],最多写清单大小加一个字节就停;大小和 SHA-256 都对上返回 true。 */

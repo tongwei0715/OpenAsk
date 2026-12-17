@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.theme.MikaColors
@@ -90,7 +91,12 @@ import kotlin.math.roundToInt
 /** 分组小标题:13 / 500,辅助文字色。往里缩 16,和卡片里的图标、文字起点对齐(不停在卡片外沿)。 */
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp), style = MikaType.Label, color = MikaTheme.colors.ink3)
+    Text(
+        text,
+        modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp),
+        style = MikaType.Label.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp),
+        color = MikaTheme.colors.ink2,
+    )
 }
 
 /** 分组下面的说明,和卡片里的文字对齐。 */
@@ -288,7 +294,7 @@ enum class TileTone {
 
     fun colors(c: MikaColors): Pair<Color, Color> = when (this) {
         Neutral -> c.neutralSoft to c.ink
-        Accent -> c.neutralSoft to c.ink
+        Accent -> c.accentSoft to c.accent
         Ok -> c.okSoft to c.ok
         Warn -> c.warnSoft to c.warn
         Bad -> c.badSoft to c.bad
@@ -301,14 +307,11 @@ enum class TileTone {
  */
 @Composable
 fun IconTile(icon: ImageVector, tone: TileTone = TileTone.Neutral, brandTile: Color? = null) {
-    val (bg, fg) = if (brandTile != null) (brandTile to Color.Unspecified) else tone.colors(MikaTheme.colors)
-    // 简约列表:图标直接画,不垫底块;占位宽度不变,分隔线和文字仍对齐
-    if (brandTile == null && LocalPlainList.current) {
-        Box(Modifier.size(MikaSize.Tile), contentAlignment = Alignment.Center) {
-            // 图标比标题浅一档:先看到字,图标只是帮着认
-            Icon(icon, null, Modifier.size(22.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) MikaTheme.colors.ink2 else fg)
-        }
-        return
+    val c = MikaTheme.colors
+    val (bg, fg) = when {
+        brandTile != null -> brandTile to Color.Unspecified
+        LocalPlainList.current && tone == TileTone.Neutral -> c.fill to c.ink2
+        else -> tone.colors(c)
     }
     Box(Modifier.size(MikaSize.Tile).background(bg, MikaShapes.Tile), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(MikaSize.TileIcon), tint = fg)
@@ -434,7 +437,7 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
             ValueTone.Ok -> if (LocalPlainList.current) c.ink3 else c.ok
             ValueTone.Warn -> c.warn
             ValueTone.Bad -> c.bad
-            ValueTone.Link -> c.ink
+            ValueTone.Link -> c.accent
         },
         maxLines = 1,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -505,7 +508,7 @@ private fun RadioMark(selected: Boolean, enabled: Boolean = true) {
     val c = MikaTheme.colors
     val reduce = MikaTheme.reduceMotion
     val active = selected && enabled
-    val fillTarget = if (active) (if (LocalPlainList.current) c.ink else c.accent) else Color.Transparent
+    val fillTarget = if (active) c.accent else Color.Transparent
     val borderTarget = if (active) fillTarget else c.hair
     val fill by animateColorAsState(fillTarget, MikaMotion.switch(reduce), label = "radio-fill")
     val borderColor by animateColorAsState(borderTarget, MikaMotion.switch(reduce), label = "radio-border")
@@ -524,7 +527,7 @@ private fun RadioMark(selected: Boolean, enabled: Boolean = true) {
             Box(
                 Modifier.size(10.dp)
                     .graphicsLayer { scaleX = dotScale; scaleY = dotScale }
-                    .background(if (LocalPlainList.current) c.surface else c.onAccent, CircleShape),
+                    .background(c.onAccent, CircleShape),
             )
         }
     }
