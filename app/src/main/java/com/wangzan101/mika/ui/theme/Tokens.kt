@@ -13,7 +13,7 @@ val WordmarkWeight = FontWeight.Medium
 /** 字号与字重。只定大小、字重、行高,颜色由用的地方给。 */
 object MikaType {
     /** 大标题:空状态、欢迎页。 */
-    val LargeTitle = TextStyle(fontSize = 28.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)
+    val LargeTitle = TextStyle(fontSize = 28.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
     /** 页面标题:顶栏。 */
     val Title = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
     /** 正文、行标题。 */
@@ -29,9 +29,9 @@ object MikaType {
     /** 行尾的值。 */
     val Value = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
     /** 徽标、标签、极小的计数。 */
-    val Micro = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Normal)
+    val Micro = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium)
     /** 超大数字:总量、验证码等展示用大数字。 */
-    val Display = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
+    val Display = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp)
 }
 
 /** 间距。页面左右留 [Page]。 */
@@ -86,13 +86,18 @@ object MikaShapes {
     val Sheet = RoundedCornerShape(MikaRadius.Sheet)
     /** 底部弹窗:上面两个角圆、下面直角。 */
     val SheetTop = RoundedCornerShape(topStart = MikaRadius.Bubble, topEnd = MikaRadius.Bubble)
-    /** 用户消息气泡:四角一样,和卡片同一种圆角;谁说的靠颜色和左右分。 */
-    val UserBubble = RoundedCornerShape(MikaRadius.ChatBubble)
+    /** 用户消息气泡:右上角微收(6dp),其余三角饱满(20dp),一眼区分我方提问。 */
+    val UserBubble = RoundedCornerShape(
+        topStart = MikaRadius.Bubble,
+        topEnd = MikaRadius.BubbleTail,
+        bottomEnd = MikaRadius.Bubble,
+        bottomStart = MikaRadius.Bubble,
+    )
     /** Mika 的回答:四角一样,和用户气泡、下面的任务卡片、文件卡片一致。 */
     val AnswerBubble = RoundedCornerShape(MikaRadius.ChatBubble)
     val Button = RoundedCornerShape(MikaRadius.Button)
     val Tile = RoundedCornerShape(MikaRadius.Tile)
-    /** 输入栏外壳:固定圆角,多行时圆角不变(不像 [Pill] 那样随高度变圆)。 */
-    val Composer = RoundedCornerShape(MikaRadius.Sheet)
+    /** 输入栏外壳:固定 28dp 胶囊圆角,多行时圆角不变(不像 [Pill] 那样随高度变圆)。 */
+    val Composer = RoundedCornerShape(28.dp)
     val Pill = CircleShape
 }

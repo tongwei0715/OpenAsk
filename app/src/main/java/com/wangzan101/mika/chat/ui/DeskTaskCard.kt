@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
+import com.wangzan101.mika.ui.components.TaskRatioPill
 import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
@@ -120,7 +121,7 @@ internal fun TaskCard(
                 ) { expanded = !expanded }
                 .padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatusDot(phase, reduceMotion)
             Column(Modifier.weight(1f)) {
@@ -136,9 +137,19 @@ internal fun TaskCard(
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
-            startedAt?.let { Text(ChatCopy.clock((now - it).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1) }
-            // 有步骤才有东西可展开
-            if (steps.isNotEmpty()) Icon(MikaIcons.Chevron, null, Modifier.size(16.dp).rotate(if (expanded) 90f else -90f), tint = c.ink3)
+            if (steps.isNotEmpty() || startedAt != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (steps.isNotEmpty()) TaskRatioPill("${steps.size}")
+                    startedAt?.let {
+                        Text(ChatCopy.clock((now - it).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1, softWrap = false)
+                    }
+                    // 有步骤才有东西可展开
+                    if (steps.isNotEmpty()) Icon(MikaIcons.Chevron, null, Modifier.size(16.dp).rotate(if (expanded) 90f else -90f), tint = c.ink3)
+                }
+            }
         }
         if (need != null) {
             Box(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {

@@ -69,7 +69,7 @@ class UpdateCheckerTest {
         assertEquals(listOf("/api"), hits)
         val req = server.takeRequest()
         assertEquals("application/vnd.github+json", req.getHeader("Accept"))
-        assertTrue(req.getHeader("User-Agent")!!.startsWith("Mika/"))
+        assertTrue(req.getHeader("User-Agent")!!.startsWith("OpenAsk/"))
     }
 
     @Test
@@ -289,7 +289,7 @@ class UpdateCheckerTest {
         val settings = MirrorSettings(enabled = true, mirrors = listOf(mirror))
         val c = checker(mirrors = settings, abis = listOf("arm64-v8a"))
         c.check(manual = true)
-        assertTrue(c.state.value.latest!!.apkUrl!!.endsWith("/Mika-v0.2.0.apk"))
+        assertTrue(c.state.value.latest!!.apkUrl!!.endsWith("/OpenAsk-v0.2.0.apk"))
 
         officialAvailable = true
         fallbackAvailable = false

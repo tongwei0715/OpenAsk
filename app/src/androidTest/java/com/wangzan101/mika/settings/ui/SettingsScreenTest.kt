@@ -143,7 +143,7 @@ class SettingsScreenTest {
         home(opened = opened)
         // 首页:能力、远程、偏好、系统;定时任务、文件这些打开来做事的在侧栏
         // 技能在「能力」末尾(MCP 服务器后面),记忆在「偏好」里人格下面;连接电脑在「远程」里接在消息渠道后面;通知在权限页,首页没有这一行
-        for (t in listOf("模型", "手机操作", "读取通知", "MCP 服务器", "技能", "消息渠道", "连接电脑", "悬浮胶囊", "语言与外观", "记忆", "高级", "关于 Mika")) {
+        for (t in listOf("模型", "手机操作", "读取通知", "MCP 服务器", "技能", "消息渠道", "连接电脑", "悬浮胶囊", "语言与外观", "记忆", "高级", "关于 OpenAsk")) {
             homeRow(t).performClick()
         }
         assertEquals(listOf("models", "phone", "proactive", "mcp", "skills", "messaging", "computer", "capsule", "language", "memory", "advanced", "about"), opened)
@@ -249,7 +249,7 @@ class SettingsScreenTest {
         // 关着时样式和行为设置都收起来,只留「不用胶囊也能叫出 Mika」
         compose.onNodeWithText("贴边自动隐藏").assertDoesNotExist()
         compose.onNodeWithTag("capsule-idle-opacity").assertDoesNotExist()
-        compose.onNodeWithText("不用胶囊也能叫出 Mika").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("不用胶囊也能叫出 OpenAsk").performScrollTo().assertIsDisplayed()
     }
 
     /** 开发者选项:实验一组只有直接打开页面(有看图模型时加看图定位),已转正的提速和装入样板都不在了。 */

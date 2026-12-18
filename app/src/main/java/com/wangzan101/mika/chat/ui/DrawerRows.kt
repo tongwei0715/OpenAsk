@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,6 +62,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaRadius
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 import com.wangzan101.mika.browser.ui.PageAskCopy
 import com.wangzan101.mika.ui.Route
 
@@ -96,10 +99,8 @@ internal fun ConversationEntry(
         Column(
             Modifier.padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
                 .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
-                // 侧滑时前景必须遮住归档底层，不能让按钮透过标题和时间。
-                .background(c.bg, NavShape)
-                // 当前对话铺一层浅灰,不用阴影卡片
-                .then(if (item.current) Modifier.background(c.fill, NavShape) else Modifier)
+                // 当前对话使用 Material 3 全胶囊选中高亮，层次清晰无边框噪声
+                .background(if (item.current) OpenAskBrand.activePillBg(c.isDark) else Color.Transparent, NavShape)
                 .clip(NavShape)
                 .then(
                     when {
@@ -158,12 +159,18 @@ internal fun ConversationRowContent(
     val showProjectName = showProjectMark && !item.projectName.isNullOrBlank()
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            if (item.running) Box(Modifier.size(7.dp).background(c.accent, CircleShape))
+            if (item.running) Box(
+                Modifier.size(12.dp).drawBehind {
+                    drawCircle(OpenAskBrand.sparkSoft(c.isDark), radius = size.minDimension / 2)
+                    drawCircle(OpenAskBrand.spark(c.isDark), radius = 3.5.dp.toPx())
+                },
+            )
             if (item.pinned) Icon(MikaIcons.Pin, stringResource(R.string.drawer_pinned_mark), Modifier.size(14.dp).testTag("conversation-pin"), tint = c.ink3)
             if (showProjectMark && item.projectId != null && !showProjectName) Icon(MikaIcons.Folder, stringResource(R.string.chat_project_shared), Modifier.size(14.dp).testTag("conversation-project"), tint = c.ink3)
             if (item.branch) Icon(MikaIcons.Route, stringResource(R.string.chat_branch_origin), Modifier.size(14.dp).testTag("conversation-branch"), tint = c.ink3)
             if (item.archived && showArchivedMark) Icon(MikaIcons.Archive, stringResource(R.string.drawer_archived), Modifier.size(14.dp).testTag("conversation-archived"), tint = c.ink3)
-            Text(title, Modifier.weight(1f, fill = item.site == null), style = if (item.current) ConversationTitleCurrent else ConversationTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val titleColor = if (item.current) OpenAskBrand.activePillInk(c.isDark) else c.ink
+            Text(title, Modifier.weight(1f, fill = item.site == null), style = if (item.current) ConversationTitleCurrent else ConversationTitle, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (item.site != null) {
                 Text(
                     PageAskCopy.WEB, Modifier.background(c.accentSoft, RoundedCornerShape(MikaRadius.BubbleTail)).padding(horizontal = 6.dp).testTag("conversation-web"),

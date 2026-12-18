@@ -239,6 +239,7 @@ object UpdateMirrors {
      * 完整下载地址是 `prefix + https://github.com/...`。前两个还能用于检查更新(一个走 API,一个走发布页)。
      */
     val PRESETS = listOf(
+        UpdateMirror("preset-edgeone", "EdgeOne", "https://edgeone.gh-proxy.org/"),
         UpdateMirror("preset-gh-proxy", "GH-Proxy", "https://gh-proxy.com/"),
         UpdateMirror("preset-ghfast", "GhFast", "https://ghfast.top/"),
         UpdateMirror("preset-ghproxy-net", "GhProxy.net", "https://ghproxy.net/"),

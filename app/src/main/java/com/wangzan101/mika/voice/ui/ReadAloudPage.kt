@@ -1,5 +1,6 @@
 package com.wangzan101.mika.voice.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -40,9 +41,12 @@ import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.MikaSwitch
 import com.wangzan101.mika.ui.components.PageIntro
+import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
+import com.wangzan101.mika.ui.components.StatusPill
+import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.voice.VoicePlayback
@@ -54,6 +58,8 @@ import com.wangzan101.mika.voice.model.VoiceModelEnvironment
 import com.wangzan101.mika.voice.model.VoiceModelError
 import com.wangzan101.mika.voice.model.VoiceVoices
 import com.wangzan101.mika.voice.model.settingsProtocol
+import com.wangzan101.mika.voice.ondevice.OnDeviceCatalog
+import com.wangzan101.mika.voice.ondevice.VoicePackStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -136,6 +142,23 @@ internal fun ReadAloudPage(
         }
     }
 
+    val scope = rememberCoroutineScope()
+    val packsVm = remember { VoicePacksViewModel.forApp(context, scope) { OnDeviceCatalog.isTtsFamily(it.family) } }
+    val packCards by packsVm.cards.collectAsState()
+    var showVoicePacks by remember { mutableStateOf(false) }
+    val resumed = rememberResumeCount()
+    LaunchedEffect(resumed, showVoicePacks) { packsVm.refresh() }
+    val badge = voicePackBadge(voiceModels, catalog, resumed)
+    val entries = packCards.associateBy { it.entry.id }
+    if (showVoicePacks) {
+        BackHandler { showVoicePacks = false }
+        VoicePacksScreen(
+            onBack = { showVoicePacks = false },
+            filter = { OnDeviceCatalog.isTtsFamily(it.family) },
+        )
+        return
+    }
+
     Page(tr(R.string.voice_hub_tts), onBack) {
         // 服务商到期停用的朗读模型已从目录去掉、朗读退回系统语音:提示一次,点掉清空
         if (catalog.shutDownNotice.isNotEmpty()) {
@@ -165,10 +188,14 @@ internal fun ReadAloudPage(
             settings.setEnabled(true)
         }
         @Composable
-        fun option(option: VoiceOption, title: String, subtitle: String, first: Boolean, mono: Boolean) {
+        fun option(
+            option: VoiceOption, title: String, subtitle: String,
+            first: Boolean, mono: Boolean, badge: String? = null,
+        ) {
             val selected = !off && option.ref == selection
             TtsRow(
                 title, subtitle, selected, first, mono, option, voiceVm,
+                badge = badge,
                 onPick = { pick(option) },
                 onTest = {
                     stopAudition()
@@ -190,14 +217,48 @@ internal fun ReadAloudPage(
             }
         }
 
-        all.firstOrNull { it.source == VoiceSource.Device }?.let { system ->
+        val system = all.firstOrNull { it.source == VoiceSource.Device }
+        val ttsPacks = all.filter { it.source == VoiceSource.OnDevice && (badge(it) == null || it.ref == selection) }
+        if (system != null || ttsPacks.isNotEmpty() || packsVm.visible) {
             GroupLabel(tr(R.string.voice_this_phone))
             GroupCard {
-                option(
-                    system, tr(R.string.voice_system_tts),
-                    listOf(tr(R.string.voice_trait_offline), tr(R.string.voice_trait_free)).joinToString(" · "),
-                    first = true, mono = false,
-                )
+                system?.let {
+                    option(
+                        it, tr(R.string.voice_system_tts),
+                        listOf(tr(R.string.voice_trait_offline), tr(R.string.voice_trait_free)).joinToString(" · "),
+                        first = true, mono = false,
+                    )
+                }
+                ttsPacks.forEachIndexed { i, packOption ->
+                    val entry = entries[packOption.ref.modelId]?.entry
+                    val note = listOf(
+                        tr(R.string.voice_trait_whole_read),
+                        tr(R.string.voice_trait_offline),
+                        tr(R.string.voice_trait_free),
+                    ).joinToString(" · ") + (entry?.let { "\n" + languagesText(it) } ?: "")
+                    option(
+                        packOption, voiceModelDisplayName(packOption.model), note,
+                        first = (system == null && i == 0), mono = false, badge = badge(packOption),
+                    )
+                }
+                if (packsVm.visible) {
+                    val installed = packCards.count { it.status != VoicePackStatus.NotInstalled }
+                    val left = packCards.size - installed
+                    ListRow(
+                        MikaIcons.Download, tr(R.string.voice_packs_title),
+                        subtitle = when {
+                            installed == 0 -> tr(R.string.voice_packs_entry_sub)
+                            left == 0 -> tr(R.string.voice_packs_entry_manage)
+                            else -> tr(R.string.voice_packs_entry_more, left)
+                        },
+                        first = (system == null && ttsPacks.isEmpty()),
+                        onClick = { stopAudition(); voiceVm.stopAllProbes(); showVoicePacks = true },
+                        modifier = Modifier.testTag("tts-voice-packs"),
+                    ) {
+                        RowValue(if (installed == 0) tr(R.string.voice_pack_status_not_installed) else tr(R.string.voice_packs_installed, installed))
+                        RowChevron()
+                    }
+                }
             }
         }
         all.filter { it.source is VoiceSource.ChatAccount || it.source is VoiceSource.Service }
@@ -241,7 +302,8 @@ private fun traitText(trait: VoiceTrait): String? = when (trait) {
 @Composable
 private fun TtsRow(
     title: String, subtitle: String, selected: Boolean, first: Boolean, mono: Boolean,
-    option: VoiceOption, viewModel: VoiceCatalogViewModel, onPick: () -> Unit, onTest: () -> Unit,
+    option: VoiceOption, viewModel: VoiceCatalogViewModel, badge: String? = null,
+    onPick: () -> Unit, onTest: () -> Unit,
 ) {
     val probes by viewModel.probes.collectAsState()
     val fp = option.takeIf { it.offer == null }?.let { viewModel.probeFingerprint(it.ref) }
@@ -250,9 +312,16 @@ private fun TtsRow(
         title, selected = selected, onClick = onPick, subtitle = subtitle, first = first,
         titleStyle = if (mono) ModelIdStyle else MikaType.Body,
         modifier = Modifier.testTag("voice-choice-${option.ref.serviceId}-${option.ref.modelId}"),
-        below = if (selected && probe is VoiceProbeUi.Failed) {
-            { Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), fontSize = 13.sp, lineHeight = 18.sp, color = MikaTheme.colors.bad) }
-        } else null,
+        below = if (badge == null && !(selected && probe is VoiceProbeUi.Failed)) null else {
+            {
+                Column {
+                    badge?.let { StatusPill(it, PillTone.Warn, Modifier.padding(top = 4.dp).testTag("voice-badge-${option.ref.modelId}")) }
+                    if (selected && probe is VoiceProbeUi.Failed) {
+                        Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), fontSize = 13.sp, lineHeight = 18.sp, color = MikaTheme.colors.bad)
+                    }
+                }
+            }
+        },
     ) {
         if (selected) {
             val test = when (probe) {
@@ -283,7 +352,7 @@ private fun VoiceRows(
             onAudition = { onAudition(it.name, it.locale) }, auditioningVoice = auditioningVoice,
             onVoicesClosed = onVoicesClosed, first = false,
         )
-    } else {
+    } else if (model.tts?.protocol != TtsProtocol.OnDevice) {
         var voicesOpen by remember { mutableStateOf(false) }
         ListRow(null, tr(R.string.voice_voice), onClick = { voicesOpen = true }, modifier = Modifier.testTag("tts-voice")) {
             RowValue(state.voice.ifBlank { tr(R.string.voice_voice_default) }.let { VoiceVoices.label(model, it) })

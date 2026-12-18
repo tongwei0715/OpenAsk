@@ -1,5 +1,11 @@
 # Third-party notices
 
+## Mika (Upstream)
+
+- Source: https://github.com/wangzan101/mika
+- License: Apache-2.0
+- Notice: Copyright 2026 wangzan101. OpenAsk is based on Mika and retains upstream Apache-2.0 notices.
+
 ## 通话功能（calls/）实现
 
 - Source: https://github.com/DzsGatsby/FlashPhone（Mika 的 Apache-2.0 fork）

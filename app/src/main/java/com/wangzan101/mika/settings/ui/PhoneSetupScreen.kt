@@ -195,11 +195,18 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     fun startAssistedSetup(service: ScreenAccessibility) {
         navigation?.cancel()
         navigation = navigationScope.launch {
-            val profile = profileLookup.await() ?: return@launch
+            val profile = profileLookup.await()
+            if (profile == null) {
+                assistFailed = true
+                return@launch
+            }
             if (lifecycle.currentState != Lifecycle.State.RESUMED) return@launch
             assisting = true
             try {
-                if (runAssistedDeveloperSetup(phone, context, service, profile) == AssistOutcome.Failed) assistFailed = true
+                val outcome = runAssistedDeveloperSetup(phone, context, service, profile)
+                if (outcome == AssistOutcome.Failed || outcome == AssistOutcome.Stopped) {
+                    assistFailed = true
+                }
             } finally {
                 assisting = false
             }
@@ -216,7 +223,11 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
 
     /** 「开始自动设置」「再试一次自动设置」:无障碍开着就从头接着点,做过的几步会跳过。 */
     fun startAssist() {
-        val service = ScreenAccessibility.instance.value ?: return
+        val service = ScreenAccessibility.instance.value
+        if (service == null) {
+            if (status.accessibility != AccessibilityState.On) openAccessibility() else assistFailed = true
+            return
+        }
         assistFailed = false
         manualChosen = false
         accessibilityConfirmationPending = false

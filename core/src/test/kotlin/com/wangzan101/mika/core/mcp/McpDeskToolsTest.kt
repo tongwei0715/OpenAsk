@@ -76,7 +76,7 @@ class McpDeskToolsTest {
         assertEquals(listOf(ExternalDesk.Caller("mcp:claude-ai", "claude-ai"), "c1", "cur1", ClientHolds.START_MS), desk.reads.single())
         assertTrue(r.text().startsWith("(nothing new)"))
         val list = call("mika_read", "{}").text()
-        assertEquals("- c1 · 比较扫地机器人 · via Claude · in progress: - task_id t1 · 比较 · running\n- c2 · 早上的闹钟 · in Mika", list)
+        assertEquals("- c1 · 比较扫地机器人 · via Claude · in progress: - task_id t1 · 比较 · running\n- c2 · 早上的闹钟 · in OpenAsk", list)
     }
 
     @Test fun imagesComeBackAsImagesOtherFilesAsChunks() {

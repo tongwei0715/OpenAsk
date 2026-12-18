@@ -63,10 +63,10 @@ import java.util.Locale
  * 设备一个包都跑不了时整页只剩说明(入口本来也不显示)。
  */
 @Composable
-fun VoicePacksScreen(onBack: () -> Unit) {
+fun VoicePacksScreen(onBack: () -> Unit, filter: (VoicePackEntry) -> Boolean = { true }) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val viewModel = remember { VoicePacksViewModel.forApp(context, scope) }
+    val viewModel = remember { VoicePacksViewModel.forApp(context, scope, filter) }
     Page(stringResource(R.string.voice_packs_title), onBack) {
         VoicePacksSection(viewModel)
     }

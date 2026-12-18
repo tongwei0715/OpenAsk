@@ -1,10 +1,12 @@
 package com.wangzan101.mika.calls.ui
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import com.wangzan101.mika.ui.theme.LocalSkinBackdrop
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -23,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -665,9 +668,34 @@ internal fun CallReceivePage(
             }
         }
     }
+    val context = LocalContext.current
     val autoLabel = stringResource(R.string.calls_auto_answer)
     val canTurnOn = ready && state.phase == CallPhase.IDLE && config.hasIncomingSelection
     val paused = state.autoAnswerStage == CallAutoAnswerStage.PAUSED
+    val blockedTap = controlsEnabled && !config.autoAnswer && !canTurnOn
+    val callActive = state.phase != CallPhase.IDLE
+    val blockedHint = when {
+        callActive -> stringResource(R.string.calls_msg_end_call_first)
+        state.autoAnswerBlockedReason != null -> state.autoAnswerBlockedReason.display()
+        else -> when (missing.firstOrNull()) {
+            CallSetupStep.Voice -> stringResource(R.string.calls_step_voice_missing)
+            CallSetupStep.Helper -> stringResource(R.string.calls_setup_shell)
+            CallSetupStep.Phone -> stringResource(R.string.calls_step_phone)
+            CallSetupStep.Audio -> stringResource(R.string.calls_audio_title)
+            CallSetupStep.Standby -> stringResource(R.string.calls_step_standby)
+            null -> when {
+                !config.hasIncomingSelection && config.incomingScope == IncomingScope.TYPES -> stringResource(R.string.calls_pick_types)
+                !config.hasIncomingSelection -> stringResource(R.string.calls_msg_auto_list_empty)
+                else -> stringResource(R.string.calls_msg_standby_enable_auto_first)
+            }
+        }
+    }
+    val onBlockedClick: (() -> Unit)? = if (blockedTap) ({
+        Toast.makeText(context, blockedHint, Toast.LENGTH_SHORT).show()
+        if (!callActive) {
+            if (!config.hasIncomingSelection) onRules() else onSetup()
+        }
+    }) else null
     // 默认接陌生号码要读通讯录:打开开关时顺手要权限,不用先进「接哪些来电」
     val contacts = if (config.incomingScope == IncomingScope.STRANGERS) rememberCallContacts(loadRows = false) else null
     GroupCard(Modifier.testTag("call-incoming-rules"), note = stringResource(R.string.calls_audio_check_note)) {
@@ -678,15 +706,29 @@ internal fun CallReceivePage(
                 CallAutoAnswerStage.PAUSED, CallAutoAnswerStage.BLOCKED -> TileTone.Warn
                 else -> TileTone.Neutral
             },
+            onClick = onBlockedClick,
         ) {
-            MikaSwitch(
-                config.autoAnswer, { checked ->
-                    if (checked) contacts?.takeIf { it.actionLabel != null }?.action?.invoke()
-                    onToggle(checked)
-                },
-                modifier = Modifier.testTag("call-auto-answer").semantics { contentDescription = autoLabel },
-                enabled = controlsEnabled && (config.autoAnswer || canTurnOn),
-            )
+            Box {
+                MikaSwitch(
+                    config.autoAnswer, { checked ->
+                        if (checked) contacts?.takeIf { it.actionLabel != null }?.action?.invoke()
+                        onToggle(checked)
+                    },
+                    modifier = Modifier.testTag("call-auto-answer").semantics { contentDescription = autoLabel },
+                    enabled = controlsEnabled && (config.autoAnswer || canTurnOn),
+                )
+                if (onBlockedClick != null) {
+                    Box(
+                        Modifier.matchParentSize()
+                            .clearAndSetSemantics {}
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = onBlockedClick,
+                            ),
+                    )
+                }
+            }
         }
         if (paused) ListRow(null, stringResource(R.string.calls_auto_resume), titleColor = MikaTheme.colors.ink,
             onClick = onResume.takeIf { controlsEnabled }, modifier = Modifier.testTag("call-resume-auto"))

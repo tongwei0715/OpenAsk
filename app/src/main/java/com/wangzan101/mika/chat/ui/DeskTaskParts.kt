@@ -60,6 +60,7 @@ import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 
 
 /** 在办的几件按先后排:要你处理的在最前,再是在做的(最近动过的在前),排队的最后。 */
@@ -141,8 +142,8 @@ internal enum class StepKind { Done, Current, Waiting }
 internal fun DeskStepRow(step: DeskStep, startedAt: Long?, kind: StepKind, last: Boolean) {
     val c = MikaTheme.colors
     val (dot, halo, ink) = when (kind) {
-        StepKind.Done -> Triple(c.ink3.copy(alpha = 0.55f), Color.Transparent, c.ink2)
-        StepKind.Current -> Triple(c.ink, Color.Transparent, c.ink)
+        StepKind.Done -> Triple(c.ok, Color.Transparent, c.ink2)
+        StepKind.Current -> Triple(OpenAskBrand.spark(c.isDark), OpenAskBrand.sparkSoft(c.isDark), c.ink)
         StepKind.Waiting -> Triple(c.warnSolid, c.warnSoft, c.warn)
     }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(top = 3.dp, bottom = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -169,7 +170,7 @@ internal fun StatusDot(phase: DeskTaskPhase, reduceMotion: Boolean) {
     val c = MikaTheme.colors
     val color = when (phase) {
         DeskTaskPhase.NeedsYou -> c.warnSolid
-        DeskTaskPhase.Running -> c.ink
+        DeskTaskPhase.Running -> OpenAskBrand.spark(c.isDark)
         else -> c.ink3
     }
     val t = if (reduceMotion || phase == DeskTaskPhase.Queued) 0f else {

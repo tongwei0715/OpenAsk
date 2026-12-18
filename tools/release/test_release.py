@@ -24,14 +24,18 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaises(release.ReleaseError, msg=bad):
                 release.bump(GRADLE, bad)
         self.assertEqual(release.bump(GRADLE, "0.2.0")[1], 56)
+        oa_text, oa_code = release.bump(GRADLE, "0.1.54-oa.1")
+        self.assertEqual(oa_code, 56)
+        self.assertEqual(release.next_version("0.1.54-oa.1"), "0.1.54-oa.2")
+        self.assertEqual(release.bump(oa_text, "0.1.54-oa.2")[1], 57)
 
     def test_next_version_increments_patch_numerically(self):
         self.assertEqual(release.next_version("0.1.54"), "0.1.55")
         self.assertEqual(release.next_version("1.2.9"), "1.2.10")
 
     def test_parse_badging_and_certs(self):
-        badging = "package: name='com.wangzan101.mika' versionCode='56' versionName='0.1.55' platformBuildVersionName='16'"
-        self.assertEqual(release.parse_badging(badging), {"package": "com.wangzan101.mika", "code": 56, "name": "0.1.55"})
+        badging = "package: name='ai.openask.app' versionCode='56' versionName='0.1.55' platformBuildVersionName='16'"
+        self.assertEqual(release.parse_badging(badging), {"package": "ai.openask.app", "code": 56, "name": "0.1.55"})
         certs = "Signer #1 certificate DN: CN=Mika\nSigner #1 certificate SHA-256 digest: " + "a" * 64 + "\n"
         self.assertEqual(release.parse_certs(certs), ["a" * 64])
 
@@ -40,7 +44,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(props, {"mikaReleaseStorePassword": "ab=c", "sdk.dir": "/sdk"})
 
     def test_apk_names_match_the_published_assets(self):
-        self.assertEqual(release.apk_names("0.1.55"), ["Mika-v0.1.55.apk", "Mika-v0.1.55-arm64.apk"])
+        self.assertEqual(release.apk_names("0.1.55"), ["OpenAsk-v0.1.55.apk", "OpenAsk-v0.1.55-arm64.apk"])
 
 
 if __name__ == "__main__":

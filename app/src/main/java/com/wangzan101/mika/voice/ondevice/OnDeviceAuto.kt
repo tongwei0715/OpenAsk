@@ -23,8 +23,8 @@ object OnDeviceAuto {
     ): VoicePackEntry? {
         val language = speechTag?.takeIf { it.isNotBlank() }?.let { OnDeviceLanguage.appLanguageFor(Locale.forLanguageTag(it)) } ?: app
         val recommended = OnDeviceLanguage.recommended(catalog, language)
-        if (recommended != null && installed(recommended)) return recommended
-        return catalog.packs.firstOrNull(installed)
+        if (recommended != null && !OnDeviceCatalog.isTtsFamily(recommended.family) && installed(recommended)) return recommended
+        return catalog.packs.firstOrNull { !OnDeviceCatalog.isTtsFamily(it.family) && installed(it) }
     }
 
     /**
@@ -43,7 +43,8 @@ object OnDeviceAuto {
             .filter { it.serviceId == OnDeviceCatalog.SERVICE_ID }
             .mapTo(HashSet()) { it.id }
         return pick(speechTag, AppLanguage.System, catalog) { entry ->
-            entry.id in registered &&
+            !OnDeviceCatalog.isTtsFamily(entry.family) &&
+                entry.id in registered &&
                 backends.find(entry.backend)?.abiSupported() == true &&
                 store.installedAny(entry) != null
         }?.id
