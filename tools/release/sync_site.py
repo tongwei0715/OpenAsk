@@ -136,6 +136,134 @@ def _require_subn(pattern: str, repl: str, text: str, label: str, flags: int = 0
     return updated
 
 
+def _set_tag_attr(attrs: str, name: str, value: str | None) -> str:
+    """Set, replace, or remove an HTML attribute inside an opening tag."""
+    pattern = rf'\s+{re.escape(name)}(?:="[^"]*")?'
+    if value is None:
+        return re.sub(pattern, "", attrs)
+    attr_text = name if value == "" else f'{name}="{html.escape(value, quote=True)}"'
+    if re.search(pattern, attrs):
+        return re.sub(pattern, lambda _m: f" {attr_text}", attrs, count=1)
+    return f"{attrs} {attr_text}"
+
+
+def _update_static_download_elements(
+    updated: str,
+    *,
+    tag: str,
+    size_label: str,
+    sha256_hex: str,
+    resolved_apk_url: str,
+    releases_page_url: str,
+) -> str:
+    """Keep static pre-JS HTML download anchors, pills, and SHA-256 aligned when present."""
+    has_direct = bool(resolved_apk_url)
+    cn_primary = f"https://edgeone.gh-proxy.org/{resolved_apk_url}" if has_direct else ""
+    cn_backup = f"https://gh-proxy.com/{resolved_apk_url}" if has_direct else ""
+    global_url = resolved_apk_url or releases_page_url
+
+    def _rewrite_anchor(attrs: str, *, href: str, channel_state: str | None, external_blank: bool) -> str:
+        attrs = _set_tag_attr(attrs, "href", href)
+        if has_direct and not external_blank:
+            attrs = _set_tag_attr(attrs, "download", "")
+            attrs = _set_tag_attr(attrs, "target", None)
+            attrs = _set_tag_attr(attrs, "rel", None)
+        elif external_blank:
+            attrs = _set_tag_attr(attrs, "download", None)
+            attrs = _set_tag_attr(attrs, "target", "_blank")
+            attrs = _set_tag_attr(attrs, "rel", "noopener noreferrer")
+        else:
+            attrs = _set_tag_attr(attrs, "download", None)
+            attrs = _set_tag_attr(attrs, "target", None)
+            attrs = _set_tag_attr(attrs, "rel", None)
+        if channel_state is not None:
+            attrs = _set_tag_attr(attrs, "data-channel-state", channel_state)
+        return attrs
+
+    updated = re.sub(
+        r'<a\b([^>]*\bid="dl-cn-primary"[^>]*)>',
+        lambda m: "<a" + _rewrite_anchor(
+            m.group(1),
+            href=cn_primary if has_direct else "#changelog",
+            channel_state="active" if has_direct else "pending",
+            external_blank=False,
+        ) + ">",
+        updated,
+        count=1,
+    )
+    updated = re.sub(
+        r'<a\b([^>]*\bid="dl-cn-backup"[^>]*)>',
+        lambda m: "<a" + _rewrite_anchor(
+            m.group(1),
+            href=cn_backup if has_direct else "#changelog",
+            channel_state="active" if has_direct else "pending",
+            external_blank=False,
+        ) + ">",
+        updated,
+        count=1,
+    )
+    updated = re.sub(
+        r'<a\b([^>]*\bid="dl-global"[^>]*)>',
+        lambda m: "<a" + _rewrite_anchor(
+            m.group(1),
+            href=global_url,
+            channel_state="active" if has_direct else "releases",
+            external_blank=not has_direct,
+        ) + ">",
+        updated,
+        count=1,
+    )
+    updated = re.sub(
+        r'<a\b([^>]*\bdata-apk-download\b[^>]*)>',
+        lambda m: "<a" + _rewrite_anchor(
+            m.group(1),
+            href=cn_primary if has_direct else "#download",
+            channel_state=None,
+            external_blank=False,
+        ) + ">",
+        updated,
+    )
+
+    cl_status_text = (
+        f"{size_label} · 可直链下载" if (has_direct and size_label)
+        else ("可直链下载" if has_direct else (f"{size_label} · 首发打包中" if size_label else "首发打包中"))
+    )
+    updated = re.sub(
+        r'<span\b([^>]*\bid="changelog-latest-status"[^>]*)>[^<]*</span>',
+        lambda m: f'<span{_set_tag_attr(m.group(1), "data-ready", "true" if has_direct else "false")}>{html.escape(cl_status_text, quote=False)}</span>',
+        updated,
+        count=1,
+    )
+
+    dl_pill_text = (
+        (f"{tag} 正式版已就绪 · 三通道支持一键直下 · {size_label}" if size_label else f"{tag} 正式版已就绪 · 三通道支持一键直下")
+        if has_direct
+        else "首发签名安装包准备中 · 上传后自动开启直下"
+    )
+    updated = re.sub(
+        r'<p\b([^>]*\bid="download-status-pill"[^>]*)>[^<]*</p>',
+        lambda m: f'<p{_set_tag_attr(m.group(1), "data-ready", "true" if has_direct else "false")}>{html.escape(dl_pill_text, quote=False)}</p>',
+        updated,
+        count=1,
+    )
+
+    if sha256_hex:
+        updated = re.sub(
+            r'<p\b([^>]*\bid="download-sha256"[^>]*)>[^<]*</p>',
+            lambda m: f'<p{_set_tag_attr(m.group(1), "hidden", None)}>SHA-256: {html.escape(sha256_hex, quote=False)}</p>',
+            updated,
+            count=1,
+        )
+    else:
+        updated = re.sub(
+            r'<p\b([^>]*\bid="download-sha256"[^>]*)>[^<]*</p>',
+            lambda m: f'<p{_set_tag_attr(m.group(1), "hidden", "")}></p>',
+            updated,
+            count=1,
+        )
+    return updated
+
+
 def _update_index_html(
     html_text: str,
     release_data: dict,
@@ -143,6 +271,9 @@ def _update_index_html(
     tag: str,
     date_str: str,
     size_label: str,
+    sha256_hex: str,
+    resolved_apk_url: str,
+    releases_page_url: str,
     zh_highlights: list[str],
     history_count: int,
 ) -> str:
@@ -204,7 +335,14 @@ def _update_index_html(
         updated,
         "#archive-count",
     )
-    return updated
+    return _update_static_download_elements(
+        updated,
+        tag=tag,
+        size_label=size_label,
+        sha256_hex=sha256_hex,
+        resolved_apk_url=resolved_apk_url,
+        releases_page_url=releases_page_url,
+    )
 
 
 def sync_site(
@@ -344,6 +482,9 @@ def sync_site(
         tag=tag,
         date_str=clean_date,
         size_label=size_label,
+        sha256_hex=sha256_hex,
+        resolved_apk_url=resolved_apk_url,
+        releases_page_url=release_data["releasesPageUrl"],
         zh_highlights=highlights["zh"],
         history_count=len(deduped_history),
     )

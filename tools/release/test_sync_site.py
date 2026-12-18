@@ -142,6 +142,79 @@ class SyncSiteTest(unittest.TestCase):
             self.assertIn('id="dl-primary-meta">v0.1.68-oa.1 · 2.0 MB<', html_out)
             self.assertIn('id="archive-count">1 个版本<', html_out)
 
+    def test_static_download_anchors_sync_between_ready_and_pending(self):
+        rich_html = """<!doctype html>
+<html>
+  <body>
+    <a class="btn" href="#download" data-apk-download>获取客户端</a>
+    <span class="hero-version-tag tabular" id="hero-version-tag">v0.1.67-oa.1</span>
+    <span class="release-version-badge tabular" id="changelog-latest-version">v0.1.67-oa.1</span>
+    <time class="release-date tabular" id="changelog-latest-date" datetime="2026-12-18">2026-12-18</time>
+    <span class="release-status-badge tabular" id="changelog-latest-status" data-ready="false">首发打包中</span>
+    <ul class="release-highlights" id="changelog-highlights-list">
+      <li class="release-highlight-item">old</li>
+    </ul>
+    <span class="archive-count tabular" id="archive-count">0 个版本</span>
+    <p class="closing-status-pill tabular" id="download-status-pill" data-ready="false">待发布</p>
+    <a class="btn" id="dl-cn-primary" href="#changelog" data-channel-state="pending">
+      <span class="dl-btn-tag tabular" id="dl-primary-meta">v0.1.67-oa.1</span>
+    </a>
+    <a class="btn" id="dl-cn-backup" href="#changelog" data-channel-state="pending">backup</a>
+    <a class="btn" id="dl-global" href="https://github.com/tongwei0715/OpenAsk/releases" target="_blank" rel="noopener noreferrer" data-channel-state="releases">global</a>
+    <p class="closing-sha256 tabular" id="download-sha256" hidden></p>
+    <script>
+      // AUTO_RELEASE_INFO_START
+      const DEFAULT_RELEASE_DATA = {"schemaVersion": 1, "latest": {"version": "0.1.67-oa.1"}, "history": []};
+      // AUTO_RELEASE_INFO_END
+    </script>
+  </body>
+</html>
+"""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            site = root / "site"
+            site.mkdir()
+            (site / "index.html").write_text(rich_html, encoding="utf-8")
+            apk = root / "OpenAsk-v0.1.68-oa.1-arm64.apk"
+            apk.write_bytes(b"PK\x03\x04" + b"\x00" * 1048576)
+
+            sync_site.sync_site(
+                site_dir=site,
+                version="0.1.68-oa.1",
+                date_str="2026-12-20",
+                notes_text=BILINGUAL_NOTES,
+                apk_path=apk,
+                package_name="ai.openask.app",
+                github_repo="tongwei0715/OpenAsk",
+            )
+            ready_html = (site / "index.html").read_text(encoding="utf-8")
+            expected_url = "https://github.com/tongwei0715/OpenAsk/releases/download/v0.1.68-oa.1/OpenAsk-v0.1.68-oa.1-arm64.apk"
+            self.assertIn(f'href="https://edgeone.gh-proxy.org/{expected_url}"', ready_html)
+            self.assertIn(f'href="https://gh-proxy.com/{expected_url}"', ready_html)
+            self.assertIn(f'id="dl-global" href="{expected_url}"', ready_html)
+            self.assertIn('id="changelog-latest-status" data-ready="true">1.0 MB · 可直链下载<', ready_html)
+            self.assertIn('id="download-status-pill" data-ready="true">v0.1.68-oa.1 正式版已就绪', ready_html)
+            self.assertIn('id="download-sha256">SHA-256: ', ready_html)
+            self.assertNotIn('target="_blank"', ready_html)
+
+            sync_site.sync_site(
+                site_dir=site,
+                version="0.1.68-oa.1",
+                date_str="2026-12-20",
+                notes_text=BILINGUAL_NOTES,
+                pending=True,
+                replace_latest=True,
+                package_name="ai.openask.app",
+                github_repo="tongwei0715/OpenAsk",
+            )
+            pending_html = (site / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="dl-cn-primary" href="#changelog"', pending_html)
+            self.assertIn('id="dl-cn-backup" href="#changelog"', pending_html)
+            self.assertNotIn('href="#download" download', pending_html)
+            self.assertIn('href="#download" data-apk-download', pending_html)
+            self.assertIn('id="changelog-latest-status" data-ready="false">首发打包中<', pending_html)
+            self.assertIn('id="download-sha256" hidden></p>', pending_html)
+
 
 if __name__ == "__main__":
     unittest.main()

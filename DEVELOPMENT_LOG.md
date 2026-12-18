@@ -22,6 +22,10 @@
 4. **提交上云、发布 GitHub Release 与打通 `openask.ai` 官网直下**：
    - 提交 `openask/sync-v0.1.67` 与标签 `v0.1.67-oa.1` 推送至 `origin`，创建 GitHub Release `v0.1.67-oa.1` 并上传两个正式签名 APK。
    - 排查并修复 `openask.ai` 访问卡死与下载不可点击：为 Cloudflare DNS & Pages 补全 `www.openask.ai` 绑定并开启 `always_use_https`；将 `site/index.html` 阻塞式 Google Fonts CSS 改为异步加载、移除 APK 直链的 `target="_blank"` 并通过 `sync_site.py` 注入 `v0.1.67-oa.1` 真实镜像直链，重部署 `openask-site` 至 Cloudflare Pages 并刷新缓存。
+5. **落地全自动跟版同步与前端推送流水线（`D22`）**：
+   - 增强 [sync_site.py](tools/release/sync_site.py) 同步更新 `index.html` 静态预渲染下载链接、状态徽章与 SHA-256（补充第 4 条测试并通过 `tools/release` 15 项单测）。
+   - 在 [brand/overlays/tools/release/](brand/overlays/tools/release) 新增 [auto_sync_upstream.py](tools/release/auto_sync_upstream.py) 与 [test_auto_sync_upstream.py](tools/release/test_auto_sync_upstream.py)（提供 `precheck`/`status`/`sync`/`publish`、后台环境变量与 `CLOUDFLARE_API_TOKEN` 无回显加载、D21 干净基线与门禁 100% 绿灯放行 + 熔断机制）。
+   - 在 [DECISIONS.md](docs/openask/DECISIONS.md) 登记 `D22`，更新 [AGENTS.md](AGENTS.md) 与 [PROJECT_DEV_SPEC.md](PROJECT_DEV_SPEC.md) §3.4，并在本机 Orca 注册每 6 小时零额度预检任务 `OpenAsk 上游自动同步与官网发版`（同时移除停用的旧任务 `Mika 上游发版只读侦察`）。
 
 ### ② 哪些没做好 / 踩坑经验总结
 1. **官网 `www.openask.ai` 缺失与字体阻塞**：初始 Cloudflare Zone 仅配置了根域 `openask.ai`、`always_use_https` 关闭，且 `index.html` 头部同步加载 `fonts.googleapis.com` 导致国内未开代理首屏长时间白屏；已全量修复。

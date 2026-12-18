@@ -16,9 +16,9 @@
 ## 2. 当前基线核心能力（`0.1.67-oa.1`）
 - **上游 `v0.1.67` 全量同步 + 三轮审查闭环**：保留后台虚拟屏与「问这一屏」悬浮胶囊、五路端侧执行路由、默认安全门禁（`D20`）、Sherpa-ONNX 离线音色、Pro「自进化中枢」、15 语 UI 与 EdgeOne 优先的更新镜像源。
 - **全套发版验证通过**：`build_icons --verify`、`apply_brand --verify`（zero diff）、`manage_patches --verify --base v0.1.67`（0 unaccounted diffs）、`check_residue --self-test` & `check_residue`（0 命中）、`translations.py check`（5,114 条 × 15 语系）、`tools/release` 单测（9/9）、`./tools/check.sh core`/`cli`/`app` 与 `release.py verify 0.1.67-oa.1` 全部通过。
-- **官网连通性与三通道直下**：`openask.ai` 与 `www.openask.ai` 全部启用 HTTPS 直达，异步加载 Google Fonts 消除国内白屏卡顿，三通道按钮激活 `.apk` 原地直链下载，且支持 `tools/release/sync_site.py` 一键更新发版清单。
+- **官网连通性与自动跟版发版**：`openask.ai` 与 `www.openask.ai` 已全部完成 HTTPS 直达与三通道直链下载；已确立 **D22** 并部署 [auto_sync_upstream.py](tools/release/auto_sync_upstream.py) + 本机 Orca 6 小时零 Token 预检自动任务（`OpenAsk 上游自动同步与官网发版`），上游发新正式版后在全套门禁 100% 绿灯下自动同步构建、发 Release 并推送至 `openask.ai`。
 
 ## 3. 下一棒唯一按序动作
-1. 主人在手机真机从 `https://openask.ai` 实测访问速度与三通道 APK 点击直下（首次由旧 `debug` 包切正式 Release 包需先卸载旧版）。
+1. （常规上游发版已全自动闭环）后续如需人工触发或查看跟版状态，可运行 `python3 tools/release/auto_sync_upstream.py status`。
 2. 主人线下备份 `/Users/stark-tw/.openask-signing/openask-release.p12` 与 `/Users/stark-tw/.gradle/gradle.properties` 防止重装或换机丢失升级签名能力。
 3. 下一迭代（`0.1.67-oa.2`）待办候选：按需将 OpenSkydive 远程控电脑 `streamable-http` MCP 预设纳入 `app/src/main/assets/mcp/catalog.json`，并评估后续上游 sync。

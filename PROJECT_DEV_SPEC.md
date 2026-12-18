@@ -80,13 +80,12 @@
 3. **确认通过后回写收尾与上云留底**：按需递增版本号 → 在 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) **顶部追加** 5 栏记录（① 本轮做了哪些 ② 踩坑与流程沉淀 ③ 新发现问题 ④ 下一步路径 ⑤ 真机结果与版本号；超 10 条将早期归档至 `docs/openask/archive/DEVELOPMENT_LOG_ARCHIVE.md`）→ **覆盖更新** [AI_DEV_HANDOFF.md](AI_DEV_HANDOFF.md) → 若本轮有通用新规律直接提炼合并回本文件（不新增零散 md）→ 执行 `git commit` + `git tag v<版本>`，并经主人许可立即 `git push origin <分支> --tags` 上传 GitHub 留底（确保后续试错可随时从仓库拉回）。
 4. **结尾格式**：固定输出 **「✅ 已完成」** 与 **「🚦 状态判断」**，明确告知是否可安全切号/关窗。
 
-### 3.4 上游升级同步 SOP（使用 [tools/brand/sync_upstream.sh](tools/brand/sync_upstream.sh)）
-- 锁 tag 每 1–2 周升级一次，**禁用 `git merge upstream/*`**：
-  1. 只读 fetch `upstream` 新 tag 并从干净基线切出；
-  2. 运行 `build_icons.py` + `apply_brand.py` 并验 `--verify` 零 diff（锚点漂移或新品牌文案即报错停机补映射）；
-  3. 依次 `git apply brand/patches/*.patch`（冲突显式停机修复）；
-  4. 审核并按需刷新 `loop-snapshots/` / `prompt-surface/` / `prompts/golden/`；
-  5. 跑 `check_residue.py` + §3.2 分端 checks + `release.py verify`（含 `openask-<版本>-gpl-sources.tar.gz` 核验）+ 真机冒烟后发布。
+### 3.4 上游升级同步 SOP（[tools/brand/sync_upstream.sh](tools/brand/sync_upstream.sh) + [tools/release/auto_sync_upstream.py](tools/release/auto_sync_upstream.py)）
+- **常规上游正式 Release 自动同步流水线（D22）**：本机 Orca Automation 每 6 小时执行零 Token `--precheck`（`auto_sync_upstream.py precheck` 仅用 `gh api` 比对上游最新正式 Release 与本地 `brand/openask.yaml` 基线）；发现新版本且非 draft/prerelease 时自动唤醒执行：
+  1. `auto_sync_upstream.py sync`：校验客户端与 `openask-site` 工作区干净及上一版已上云（D21）→ 只读 `git fetch upstream --tags` → 调用 `tools/brand/sync_upstream.sh <tag>` 从干净 tag 切出 `openask/sync-<tag>` 并重放 Layer 1/Layer 2 → 递增 `brand/openask.yaml` 至 `<X.Y.Z>-oa.1`（`version_code + 1`）并恢复 `tools/release/release.py` 锚点后重跑 `apply_brand.py`；
+  2. 依次独立执行全部门禁（严禁 `|| true` 或混跑测试）：`apply_brand.py --verify` → `manage_patches.py --verify --base <tag>` → `check_residue.py` → `translations.py check` → `:core:repoTest` → `./tools/check.sh core` → `cli` → `app` → `./gradlew :app:assembleRelease` → `release.py verify <version>`；
+  3. **熔断与自动发布（`auto_sync_upstream.py publish`）**：任一门禁无法跑通或上游触碰许可证/核心业务逻辑红线即刻停止推送并向主人告警；全套 100% 绿灯时自动生成双语更新说明、提交打标推送 `origin`、发布 GitHub Release（含 `arm64` + 通用双正式包）、调用 [sync_site.py](tools/release/sync_site.py) 同步 `openask-site`、部署 Cloudflare Pages 并刷新缓存及校验三条直链 `200 OK`。
+- **手工同步补充步骤**（锚点漂移或自研二开冲突时）：`git apply --reject brand/patches/<name>.patch` 修复后重导出 `manage_patches.py export --base <tag>`；如有意调整提示词快照需逐个审核 `loop-snapshots/` / `prompt-surface/` / `prompts/golden/` 差异。
 
 ---
 
