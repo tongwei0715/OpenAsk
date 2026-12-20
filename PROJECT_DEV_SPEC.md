@@ -73,18 +73,20 @@
    - `aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk`（核实 `applicationId = ai.openask.app`、`versionCode`、`versionName`、`application-label:'OpenAsk'`）
    - `git diff --cached --name-only`（确认无 `*.jks`/`*.keystore`/`.env`）与 `git diff --stat -- core/src/main/kotlin/`（仅允许 `apply_brand.py` 注册的展示常量/前缀变更）
 4. 若有意调整提示词导致核心快照变化：依次重生成 `-PupdateSnapshots`（`PromptSurface*`/`PromptLayoutTest`/`LoopScenarioTest`）与 `UPDATE_GOLDEN=1`（`SystemPromptAssemblyTest`），并用差异审核确认 `loop-snapshots/` **仅文案/字节/Hash 变化，无工具调用或行为漂移**。
+5. **独立纯只读代码审查与修复清零硬门禁（D23，`/互审`）**：每次制作新版本跑通上述 1–4 自动化校验后，**上传推送前必须执行 100% 纯只读独立代码审查**（优先通过 `gemini-app-run` + 临时目录 `/Users/stark-tw/orca/.gemini-review-tmp/mika` 直读原仓审查、审完即 `rm -rf` 清理，遇锁屏 `exit 11/16/17` 自动降级独立只读 `research` 子代理）；主力逐条核实 `P0/P1/P2` 发现，若需修代码先列 1-2-3 清单经确认后修复，并重跑 1–4 校验与复审直至真实隐患 100% 清零。
 
 ### 3.3 每日完工与真机验收门禁 SOP
-1. **自动检查与打包**：按 §3.2 跑通全部适用的门禁、单测、密钥/核心源码边界核查并打包，给出 APK 明确路径。
-2. **小白真机验收门禁**：附上 6 项真机冒烟清单（① 桌面白底钴蓝「双声共鸣波」图标与多开共存；② 瓷白/夜墨启动页与 `Blue` 主题；③ 首页/空状态/引导页无 Mika 或原个人引流；④ 关于页显示 `openask.ai`、隐藏微信群与 X、默认关闭自动更新；⑤ 状态栏 24dp 通知小图标清晰反白不糊成一团；⑥ 配置模型后对话自称 OpenAsk 且链路正常）。**在主人明确回复「真机确认通过」前，严禁执行 `git push`**。
-3. **确认通过后回写收尾与上云留底**：按需递增版本号 → 在 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) **顶部追加** 5 栏记录（① 本轮做了哪些 ② 踩坑与流程沉淀 ③ 新发现问题 ④ 下一步路径 ⑤ 真机结果与版本号；超 10 条将早期归档至 `docs/openask/archive/DEVELOPMENT_LOG_ARCHIVE.md`）→ **覆盖更新** [AI_DEV_HANDOFF.md](AI_DEV_HANDOFF.md) → 若本轮有通用新规律直接提炼合并回本文件（不新增零散 md）→ 执行 `git commit` + `git tag v<版本>`，并经主人许可立即 `git push origin <分支> --tags` 上传 GitHub 留底（确保后续试错可随时从仓库拉回）。
+1. **自动检查、独立代码审查清零与打包**：按 §3.2 跑通全部适用的门禁、单测、密钥/核心源码边界核查及 **第 5 步独立纯只读代码审查（D23）并修复复验清零**后打包，给出 APK 明确路径与代码审查清零结论。
+2. **小白真机验收门禁**：附上 6 项真机冒烟清单（① 桌面白底钴蓝「双声共鸣波」图标与多开共存；② 瓷白/夜墨启动页与 `Blue` 主题；③ 首页/空状态/引导页无 Mika 或原个人引流；④ 关于页显示 `openask.ai`、隐藏微信群与 X、默认关闭自动更新；⑤ 状态栏 24dp 通知小图标清晰反白不糊成一团；⑥ 配置模型后对话自称 OpenAsk 且链路正常）。**在独立代码审查问题修复清零且主人明确回复「真机确认通过」前，严禁执行 `git commit` / `git push`**。
+3. **确认通过后回写收尾与上云留底**：按需递增版本号 → 在 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) **顶部追加** 5 栏记录（① 本轮做了哪些 ② 踩坑与流程沉淀 ③ 新发现问题 ④ 下一步路径 ⑤ 真机结果与版本号；超 10 条将早期归档至 `docs/openask/archive/DEVELOPMENT_LOG_ARCHIVE.md`）→ **覆盖更新** [AI_DEV_HANDOFF.md](AI_DEV_HANDOFF.md) → 若本轮有通用新规律直接提炼合并回本文件（不新增零散 md）→ 确认 D23 代码审查已清零后执行 `git commit` + `git tag v<版本>`，并经主人许可立即 `git push origin <分支> --tags` 上传 GitHub 留底（确保后续试错可随时从仓库拉回）。
 4. **结尾格式**：固定输出 **「✅ 已完成」** 与 **「🚦 状态判断」**，明确告知是否可安全切号/关窗。
 
 ### 3.4 上游升级同步 SOP（[tools/brand/sync_upstream.sh](tools/brand/sync_upstream.sh) + [tools/release/auto_sync_upstream.py](tools/release/auto_sync_upstream.py)）
-- **常规上游正式 Release 自动同步流水线（D22）**：本机 Orca Automation 每 6 小时执行零 Token `--precheck`（`auto_sync_upstream.py precheck` 仅用 `gh api` 比对上游最新正式 Release 与本地 `brand/openask.yaml` 基线）；发现新版本且非 draft/prerelease 时自动唤醒执行：
+- **常规上游正式 Release 自动同步流水线（D22 + D23）**：本机 Orca Automation 每 6 小时执行零 Token `--precheck`（`auto_sync_upstream.py precheck` 仅用 `gh api` 比对上游最新正式 Release 与本地 `brand/openask.yaml` 基线）；发现新版本且非 draft/prerelease 时自动唤醒执行：
   1. `auto_sync_upstream.py sync`：校验客户端与 `openask-site` 工作区干净及上一版已上云（D21）→ 只读 `git fetch upstream --tags` → 调用 `tools/brand/sync_upstream.sh <tag>` 从干净 tag 切出 `openask/sync-<tag>` 并重放 Layer 1/Layer 2 → 递增 `brand/openask.yaml` 至 `<X.Y.Z>-oa.1`（`version_code + 1`）并恢复 `tools/release/release.py` 锚点后重跑 `apply_brand.py`；
   2. 依次独立执行全部门禁（严禁 `|| true` 或混跑测试）：`apply_brand.py --verify` → `manage_patches.py --verify --base <tag>` → `check_residue.py` → `translations.py check` → `:core:repoTest` → `./tools/check.sh core` → `cli` → `app` → `./gradlew :app:assembleRelease` → `release.py verify <version>`；
-  3. **熔断与自动发布（`auto_sync_upstream.py publish`）**：任一门禁无法跑通或上游触碰许可证/核心业务逻辑红线即刻停止推送并向主人告警；全套 100% 绿灯时自动生成双语更新说明、提交打标推送 `origin`、发布 GitHub Release（含 `arm64` + 通用双正式包）、调用 [sync_site.py](tools/release/sync_site.py) 同步 `openask-site`、部署 Cloudflare Pages 并刷新缓存及校验三条直链 `200 OK`。
+  3. **发布前独立纯只读代码审查（D23）**：调 `gemini-app-run`（临时 `--dir /Users/stark-tw/orca/.gemini-review-tmp/mika`，审完即删；锁屏降级独立只读审查）对本次新版本二开变更与红线合规做 100% 纯只读审计；若检出二开层可自动修复瑕疵则在允许边界内修复并重跑第 2 步门禁与复审清零；
+  4. **熔断与自动发布（`auto_sync_upstream.py publish`）**：任一门禁失败、D23 代码审查仍有未消解 `P0/P1` 隐患或上游触碰许可证/核心业务逻辑红线，即刻熔断停止推送并向主人告警；全套门禁 + 代码审查清零 100% 绿灯时才自动生成双语更新说明、提交打标推送 `origin`、发布 GitHub Release（含 `arm64` + 通用双正式包）、调用 [sync_site.py](tools/release/sync_site.py) 同步 `openask-site`、部署 Cloudflare Pages 并刷新缓存及校验三条直链 `200 OK`。
 - **手工同步补充步骤**（锚点漂移或自研二开冲突时）：`git apply --reject brand/patches/<name>.patch` 修复后重导出 `manage_patches.py export --base <tag>`；如有意调整提示词快照需逐个审核 `loop-snapshots/` / `prompt-surface/` / `prompts/golden/` 差异。
 
 ---

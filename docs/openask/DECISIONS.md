@@ -44,11 +44,12 @@
 |---|---|---|
 | D21 | **建立「每开新版本前上一稳定版必传 GitHub」硬规则，并将 `0.1.61-oa.7` 端侧重型离线试错作废、完整还原至 `0.1.61-oa.6` 纯净基线** | `0.1.61-oa.7` 端侧 GGUF 与 Kokoro 实测体验不达标；此前多版未提交叠在同一工作区增加了回退成本。规定每次开启新版本前先把上一稳定版完成 `commit` + `tag` 并上传至自有 GitHub（`origin`），后续任何试错不理想均可直接从仓库拉回干净基线 |
 
-## 已定（2026-12-19，上游新版本全自动同步与官网发版流水线）
+## 已定（2026-12-19，上游新版本全自动同步、新版必审清零与官网发版流水线）
 
 | # | 决策 | 理由 |
 |---|---|---|
-| D22 | **常规上游正式 Release（`vX.Y.Z`，不含 draft/prerelease）走全自动跟版同步与前端推送流水线（6 小时零 Token 预检 + 100% 门禁绿灯放行 + 失败熔断）** | 上游迭代频繁且本机已具备外置正式签名密钥（`~/.openask-signing/`）、`sync_upstream.sh`、`release.py`、`sync_site.py` 与 Cloudflare Pages 部署凭据。通过 `tools/release/auto_sync_upstream.py` 配合 Orca Automation（`0 */6 * * *`，`--precheck` 无新版不耗额度），**仅当品牌防覆盖、残留扫描、15 语校验、`:core:repoTest`、`core`/`cli`/`app` 全端检查、正式签名与 `release.py verify` 全部 100% 通过时**自动发版至 GitHub Releases 与 `openask.ai`；遇任何冲突、测试失败、协议/许可证或高危权限变动立即熔断停留在隔离分支并告警。新增自研二开功能仍严格执行 D21 人工真机确认 |
+| D22 | **常规上游正式 Release（`vX.Y.Z`，不含 draft/prerelease）走全自动跟版同步与前端推送流水线（6 小时零 Token 预检 + 100% 门禁绿灯放行 + 失败熔断）** | 上游迭代频繁且本机已具备外置正式签名密钥（`~/.openask-signing/`）、`sync_upstream.sh`、`release.py`、`sync_site.py` 与 Cloudflare Pages 部署凭据。通过 `tools/release/auto_sync_upstream.py` 配合 Orca Automation（`0 */6 * * *`，`--precheck` 无新版不耗额度），**仅当品牌防覆盖、残留扫描、15 语校验、`:core:repoTest`、`core`/`cli`/`app` 全端检查、正式签名、`release.py verify` 与 D23 独立纯只读代码审查清零全部 100% 绿灯时**自动发版至 GitHub Releases 与 `openask.ai`；遇任何冲突、测试失败、代码审查检出未消解 `P0/P1` 隐患或协议/许可证/高危权限变动立即熔断停留在隔离分支并告警。新增自研二开功能仍严格执行 D21 人工真机确认 |
+| D23 | **强制「每次新版本制作完成后、上传推送前必做独立代码审查（`/互审`）且问题修复复验清零」硬门禁** | 仅靠编译、单测与品牌门禁可能漏掉状态机边界、权限死角或补丁合并回归。规定无论是自研二开新版本（`oa.N+1`）还是常规上游跟版新版本（`<X.Y.Z>-oa.1`），在跑通自动化校验后、执行 `git commit` / `git tag` / `git push` / 发 Release 上传推送前，**必须先执行 100% 纯只读独立代码审查（优先调 `Gemini.app` `gemini-app-run` + `/Users/stark-tw/orca/.gemini-review-tmp/mika`，锁屏自动降级独立只读子代理）**；所有真实问题必须修复并重跑全套校验与复审清零后才允许上传推送 |
 
 ## 明确**不做**（除非主人另行指示）
 
