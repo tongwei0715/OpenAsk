@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -64,12 +66,14 @@ import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
+import com.wangzan101.mika.ui.components.SquircleShape
 import com.wangzan101.mika.ui.components.ValueTone
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.ui.theme.MikaRadius
 import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 import com.wangzan101.mika.memory.ui.Link
 import com.wangzan101.mika.ui.DiagnosticsSheet
 import com.wangzan101.mika.ui.MarkdownText
@@ -158,11 +162,17 @@ fun AboutScreen(
             ListRow(MikaIcons.Lines, AboutCopy.CHANGELOG, onClick = { sheet = AboutSheet.Changelog }) { RowChevron() }
         }
         GroupCard {
-            ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, first = true, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
-            ListRow(MikaIcons.Chats, AboutCopy.GROUP, AboutCopy.GROUP_SUB, onClick = { sheet = AboutSheet.Group }) { RowChevron() }
-            ListRow(MikaIcons.XMark, AboutCopy.FOLLOW, MikaLinks.X_HANDLE, onClick = { onOpenUrl(MikaLinks.X) }) { RowChevron() }
+            ListRow(MikaIcons.Globe, AboutCopy.WEBSITE, MikaLinks.WEBSITE_LABEL, first = true, onClick = { onOpenUrl(MikaLinks.WEBSITE) }) { RowChevron() }
+            ListRow(MikaIcons.Book, AboutCopy.GUIDE, onClick = { onOpenUrl(MikaLinks.GUIDE) }) { RowChevron() }
+            ListRow(MikaIcons.Shield, AboutCopy.PRIVACY, onClick = { onOpenUrl(MikaLinks.PRIVACY) }) { RowChevron() }
+            ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
+            if (MikaLinks.GROUP_QR_ENABLED) {
+                ListRow(MikaIcons.Chats, AboutCopy.GROUP, AboutCopy.GROUP_SUB, onClick = { sheet = AboutSheet.Group }) { RowChevron() }
+            }
+            if (MikaLinks.X.isNotBlank()) {
+                ListRow(MikaIcons.XMark, AboutCopy.FOLLOW, MikaLinks.X_HANDLE, onClick = { onOpenUrl(MikaLinks.X) }) { RowChevron() }
+            }
             ListRow(MikaIcons.Code, AboutCopy.REPO, onClick = onOpenRepo) { RowChevron() }
-            ListRow(MikaIcons.Book, AboutCopy.GUIDE, onClick = { onOpenUrl(MikaLinks.README) }) { RowChevron() }
         }
 
         Column(Modifier.fillMaxWidth().padding(top = 20.dp, start = 16.dp, end = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -208,15 +218,18 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
     ) {
         Image(
             painterResource(R.drawable.mika_launcher_art), contentDescription = null,
-            Modifier.size(72.dp).clip(RoundedCornerShape(MikaRadius.Bubble)),
+            Modifier.size(76.dp)
+                .shadow(10.dp, SquircleShape, clip = false, ambientColor = c.floatShadow.copy(alpha = 0.22f), spotColor = c.floatShadow.copy(alpha = 0.22f))
+                .clip(SquircleShape)
+                .border(0.5.dp, c.edge, SquircleShape),
         )
-        Text("Mika", Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
+        Text("OpenAsk", Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
         Text(AboutCopy.TAGLINE, Modifier.padding(top = 4.dp), style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center)
         Row(Modifier.padding(top = 10.dp).testTag("about-version"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(AboutCopy.version(versionName), style = MikaType.Hint, color = c.ink3)
             if (beta) {
                 Text(
-                    AboutCopy.BETA, Modifier.background(c.fill, MikaShapes.Tile).padding(horizontal = 7.dp, vertical = 1.dp),
+                    AboutCopy.BETA, Modifier.background(c.fill, RoundedCornerShape(7.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
                     style = MikaType.Hint, fontWeight = FontWeight.SemiBold, color = c.ink2,
                 )
             }
@@ -239,7 +252,8 @@ internal fun RowScope.TrailingValue(v: AboutCopy.CheckValue) {
 /** 有新版本时的小红点。 */
 @Composable
 internal fun UpdateDot(modifier: Modifier = Modifier) {
-    Box(modifier.size(8.dp).background(MikaTheme.colors.bad, CircleShape).testTag("update-dot"))
+    val c = MikaTheme.colors
+    Box(modifier.size(8.dp).background(OpenAskBrand.spark(c.isDark), CircleShape).testTag("update-dot"))
 }
 
 

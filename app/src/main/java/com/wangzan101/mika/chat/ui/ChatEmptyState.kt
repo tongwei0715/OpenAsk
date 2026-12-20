@@ -58,7 +58,26 @@ internal fun EmptyState(
     conversation: String?,
     modifier: Modifier = Modifier,
     reduceMotion: Boolean = false,
-    /** 输入框此刻有焦点:失焦的那一刻示例就回来,不等收键盘的动画放完。 */
+    /** 输入框此刻有焦点:失焦的那一刻恢复完整展示,不等收键盘的动画放完。 */
+    fieldFocused: Boolean = false,
+    onPick: (RecommendedTask) -> Unit,
+) {
+    OpenAskEmptyState(
+        conversation = conversation,
+        modifier = modifier,
+        reduceMotion = reduceMotion,
+        fieldFocused = fieldFocused,
+        onPick = onPick,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+@Suppress("unused")
+private fun LegacyEmptyState(
+    conversation: String?,
+    modifier: Modifier = Modifier,
+    reduceMotion: Boolean = false,
     fieldFocused: Boolean = false,
     onPick: (RecommendedTask) -> Unit,
 ) {

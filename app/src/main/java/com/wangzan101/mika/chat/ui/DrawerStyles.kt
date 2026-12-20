@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.shape.CircleShape
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.ui.theme.MikaShapes
 
@@ -33,7 +34,7 @@ internal class DrawerCardShape(private val progress: Float) : Shape {
         ))
     }
 }
-internal val NavShape = MikaShapes.Chip
+internal val NavShape = CircleShape
 
 // 侧栏的尺寸都从这里取。左边两条线:24 放图标列、段标题、普通对话;60 放导航文字、项目名、项目里的对话、搜索提示。
 // 右边一条线:离右边 24,齿轮、›、新建、+、时间都收在这里。

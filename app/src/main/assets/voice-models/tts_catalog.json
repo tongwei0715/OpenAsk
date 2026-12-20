@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "release": "https://github.com/tongwei0715/OpenAsk/releases/download/voice-models-v1/",
+  "packs": [
+    {
+      "id": "melo-tts-zh-en-int8",
+      "version": 1,
+      "backend": "sherpa-onnx",
+      "family": "vits_melo",
+      "displayName": "MeloTTS (ZH/EN)",
+      "languages": ["zh", "en"],
+      "recommendedFor": [],
+      "files": [
+        {
+          "name": "model.int8.onnx",
+          "role": "model",
+          "size": 53517430,
+          "sha256": "f085f5079e05f039b800aeb542f5253c26a303211b0c6465d0d9387977855a63"
+        },
+        {
+          "name": "lexicon.txt",
+          "role": "lexicon",
+          "size": 6837671,
+          "sha256": "7236884b02435ac5d10cf69b4be40a61b45aa676b5300f0e412f185748fee528"
+        },
+        {
+          "name": "tokens.txt",
+          "role": "tokens",
+          "size": 655,
+          "sha256": "d18664a7e12bd7ea1022ddaf951e534e136815016c5a809d6b64156bffb4369d"
+        },
+        {
+          "name": "phone.fst",
+          "role": "phone_fst",
+          "size": 88630,
+          "sha256": "1ac2b6fa56b1442320c4de7db08353bab8963a2b57f365eebcdd3a2d3562f8d7"
+        },
+        {
+          "name": "date.fst",
+          "role": "date_fst",
+          "size": 59154,
+          "sha256": "eb8aa079ae3cb81d8f4404992f39d61a0cb990947512b5b8d1e54d1f6980e718"
+        },
+        {
+          "name": "number.fst",
+          "role": "number_fst",
+          "size": 64482,
+          "sha256": "743f402181fcfebf76cc2f0546b71fa26476e626fbe4e460fb7b4c3a7a8bd5bd"
+        },
+        {
+          "name": "new_heteronym.fst",
+          "role": "heteronym_fst",
+          "size": 21974,
+          "sha256": "ca14b2127e27baa571664e4bb791e143e7425f56a6bc29db08d74f97e6aa4e29"
+        },
+        {
+          "name": "LICENSE",
+          "role": "license",
+          "size": 1053,
+          "sha256": "88a50e5a02bbc2a5c2f084dc19da751aa97b1690f5fda76cd8005c8634d1ca70"
+        }
+      ],
+      "license": {
+        "name": "MIT License",
+        "file": "LICENSE",
+        "attribution": "MeloTTS by MyShell.ai (https://github.com/myshell-ai/MeloTTS); ONNX export by k2-fsa/sherpa-onnx"
+      },
+      "upstream": "https://huggingface.co/csukuangfj/vits-melo-tts-zh_en/resolve/a0d5c6a264c0ef92d70d8661d8cc502d79627cd6/"
+    }
+  ]
+}

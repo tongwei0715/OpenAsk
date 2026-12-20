@@ -17,8 +17,8 @@ data class CallConfig(
     val maxCallSeconds: Int = CallPolicy.DEFAULT_SECONDS,
     val audioMode: CallAudioMode = CallAudioMode.DIRECT,
     val credentialsConfigured: Boolean = false,
-    /** Explicit consent: a post-call transcript will be sent to the currently selected main model. */
-    val summaryEnabled: Boolean = true,
+    /** Explicit consent: a post-call transcript will be sent to the currently selected main model. Off by default in OpenAsk. */
+    val summaryEnabled: Boolean = false,
     /** 本地双向通话录音(#820):默认关,只存在本机。 */
     val recordAudio: Boolean = false,
     /** 第一通电话后的声音检查回答了「不正常」;换过手机通话音频的接法后清掉。准备清单里因此多一步「手机通话音频」。 */
@@ -167,7 +167,7 @@ internal object CallPolicy {
             ?: "default".takeIf { modes.isEmpty() && noOverride }
     }
 
-    private const val IDENTITY_GREETING = "您好，我是 Mika AI 电话助手。"
+    private const val IDENTITY_GREETING = "您好，我是 OpenAsk AI 电话助手。"
     private const val LEGACY_IDENTITY_GREETING = "您好，我是 Mika 的 AI 电话助手。"
     private const val INCOMING_GREETING = "请问有什么需要我转告？"
     const val DEFAULT_GREETING = IDENTITY_GREETING + INCOMING_GREETING
@@ -186,8 +186,8 @@ internal object CallPolicy {
                     else com.wangzan101.mika.R.string.calls_default_greeting,
                 )
             }.getOrElse {
-                if (hasTask) "Hello, I'm Mika, an AI phone assistant. Is now a good time to talk?"
-                else "Hello, I'm Mika, an AI phone assistant. Is there anything you'd like me to pass along?"
+                if (hasTask) "Hello, I'm OpenAsk, an AI phone assistant. Is now a good time to talk?"
+                else "Hello, I'm OpenAsk, an AI phone assistant. Is there anything you'd like me to pass along?"
             }
         }
         return if (hasTask && greeting == DEFAULT_GREETING) TASK_GREETING else greeting

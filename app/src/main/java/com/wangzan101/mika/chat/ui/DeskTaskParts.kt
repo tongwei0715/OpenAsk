@@ -47,6 +47,7 @@ import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 
 
 /** 在办的几件按先后排:要你处理的在最前,再是在做的(最近动过的在前),排队的最后。 */
@@ -155,7 +156,7 @@ internal fun StatusDot(phase: DeskTaskPhase, reduceMotion: Boolean) {
     val c = MikaTheme.colors
     val color = when (phase) {
         DeskTaskPhase.NeedsYou -> c.warnSolid
-        DeskTaskPhase.Running -> c.ink
+        DeskTaskPhase.Running -> OpenAskBrand.spark(c.isDark)
         else -> c.ink3
     }
     val t = if (reduceMotion || phase == DeskTaskPhase.Queued) 0f else {

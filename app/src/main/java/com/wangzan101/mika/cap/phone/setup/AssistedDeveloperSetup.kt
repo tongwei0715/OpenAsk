@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
+import com.wangzan101.mika.core.device.shell.BuiltinShellFailure
 import com.wangzan101.mika.core.device.shell.BuiltinShellFix
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.core.device.shell.PhoneSetupFlow
@@ -57,12 +58,20 @@ private suspend fun assist(
             from = service
         }
 
-        fun needsPairing(): Boolean = when (val status = PhoneSetupFlow.effectiveStatus(phone.shellControl.status.value, phone.pairing.repairing.value)) {
-            BuiltinShellStatus.NotPaired -> true
-            is BuiltinShellStatus.Failed -> status.reason.duringPairing || status.fix == BuiltinShellFix.RePair
-            else -> false
+        fun currentEffective(): BuiltinShellStatus =
+            PhoneSetupFlow.effectiveStatus(phone.shellControl.status.value, phone.pairing.repairing.value)
+
+        fun needsWirelessOrPairing(): Boolean {
+            val st = currentEffective()
+            if (st == BuiltinShellStatus.Running || st == BuiltinShellStatus.Connecting) return false
+            val wirelessOff = !runCatching { DeveloperSettings.wirelessDebugging(resolver) }.getOrDefault(false)
+            val mustPair = !phone.shellControl.paired || phone.pairing.repairing.value || st == BuiltinShellStatus.NotPaired ||
+                (st is BuiltinShellStatus.Failed && (st.reason.duringPairing || st.fix == BuiltinShellFix.RePair || st.reason == BuiltinShellFailure.AuthorizationRevoked))
+            return wirelessOff || mustPair
         }
-        if (!needsPairing()) return AssistOutcome.Done
+        val initialStatus = currentEffective()
+        if (initialStatus == BuiltinShellStatus.Running || initialStatus == BuiltinShellStatus.Connecting) return AssistOutcome.Done
+        if (!needsWirelessOrPairing()) return AssistOutcome.Failed
         if (!canContinue(from)) return AssistOutcome.Stopped
         if (!runCatching { DeveloperSettings.usbDebugging(resolver) }.getOrDefault(false)) {
             if (!openSetupSettings(from, DeveloperSettings.usbDebuggingPage()) ||
@@ -70,7 +79,9 @@ private suspend fun assist(
             ) return AssistOutcome.Failed
             from = service
         }
-        if (!needsPairing()) return AssistOutcome.Done
+        val afterUsbStatus = currentEffective()
+        if (afterUsbStatus == BuiltinShellStatus.Running || afterUsbStatus == BuiltinShellStatus.Connecting) return AssistOutcome.Done
+        if (!needsWirelessOrPairing()) return AssistOutcome.Failed
         // 没有无线调试的系统:配对这条路走不通,剩下的交给电脑
         if (DeveloperSettings.wirelessDebuggingMissing(resolver)) return AssistOutcome.NeedsComputer
         if (!canContinue(from)) return AssistOutcome.Stopped

@@ -57,6 +57,7 @@ class VoicePackCatalog(val release: String, val packs: List<VoicePackEntry>) {
     companion object {
         const val SCHEMA = 1
         const val ASSET = "voice-models/catalog.json"
+        const val TTS_ASSET = "voice-models/tts_catalog.json"
 
         private val json = Json { ignoreUnknownKeys = true }
 
@@ -78,7 +79,14 @@ class VoicePackCatalog(val release: String, val packs: List<VoicePackEntry>) {
         fun isSafeName(name: String): Boolean =
             name.isNotEmpty() && name != "." && name != ".." && '/' !in name && '\\' !in name
 
-        fun load(context: Context, supported: (backend: String, family: String) -> Boolean): VoicePackCatalog =
-            parse(context.assets.open(ASSET).bufferedReader().use { it.readText() }, supported)
+        fun load(context: Context, supported: (backend: String, family: String) -> Boolean): VoicePackCatalog {
+            val base = parse(context.assets.open(ASSET).bufferedReader().use { it.readText() }, supported)
+            val extraRaw = runCatching {
+                context.assets.open(TTS_ASSET).bufferedReader().use { it.readText() }
+            }.getOrNull() ?: return base
+            val extra = parse(extraRaw, supported)
+            val existingIds = base.packs.mapTo(HashSet()) { it.id }
+            return VoicePackCatalog(base.release, base.packs + extra.packs.filterNot { it.id in existingIds })
+        }
     }
 }

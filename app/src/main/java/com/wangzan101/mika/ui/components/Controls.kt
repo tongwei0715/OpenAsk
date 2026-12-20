@@ -44,6 +44,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -114,13 +115,11 @@ fun MikaSwitch(
         animationSpec = if (reduce) snap() else spring(dampingRatio = 0.8f, stiffness = 600f),
         label = "switch-stretch",
     )
-    // 简约列表里打开是黑色(深色下反过来:浅色底、深色圆钮),不用强调色
-    val plain = LocalPlainList.current
-    val on = if (plain) c.ink else c.accent
+    val on = c.accent
     // 关着时底色比一般的浅灰块深一倍:白圆钮在白卡片上也看得出是个关着的开关
     val off = c.greySoft.copy(alpha = c.greySoft.alpha * 2f)
     val track by animateColorAsState(if (checked) on else off, MikaMotion.switch(reduce), label = "switch-track")
-    val thumb = if (plain && c.isDark && checked) c.surface else c.thumb
+    val thumb = if (checked && c.onAccent.luminance() < 0.5f) c.onAccent else c.thumb
     val ring = c.floatShadow.copy(alpha = 0.12f)
     Box(
         modifier
@@ -218,8 +217,7 @@ fun MikaButton(
     val shape = size.shape
     val interactionSource = remember { MutableInteractionSource() }
     val (targetBg, targetFg) = when (kind) {
-        // 按钮一律黑白:主按钮黑底白字(深色模式反过来),强调色只留给对话里的发送、选中和进度
-        ButtonKind.Primary -> c.ink to c.surface
+        ButtonKind.Primary -> c.accent to c.onAccent
         ButtonKind.Secondary -> c.surface to c.ink
         ButtonKind.Tonal -> c.fill to c.ink
         ButtonKind.Text -> Color.Transparent to c.ink
@@ -391,13 +389,13 @@ fun SelectChip(
     val shape = if (small) SmallChipShape else MikaShapes.Pill
     val interactionSource = remember { MutableInteractionSource() }
     val targetBg = when {
-        selected && !enabled -> c.ink.copy(alpha = 0.38f)
-        selected -> c.ink
+        selected && !enabled -> c.accent.copy(alpha = 0.38f)
+        selected -> c.accent
         small -> c.fill
         else -> c.surface
     }
     val targetFg = when {
-        selected -> c.bg
+        selected -> c.onAccent
         !enabled -> c.ink.copy(alpha = 0.38f)
         else -> c.ink
     }
@@ -454,7 +452,7 @@ fun ProgressDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     val c = MikaTheme.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
         repeat(count) { i ->
-            Box(Modifier.size(if (i == current) 18.dp else 6.dp, 6.dp).background(if (i == current) c.accent else c.hair, CircleShape))
+            Box(Modifier.size(if (i == current) 18.dp else 6.dp, 6.dp).background(if (i == current) c.accent else c.ink3.copy(alpha = 0.30f), CircleShape))
         }
     }
 }

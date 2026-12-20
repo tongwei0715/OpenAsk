@@ -7,12 +7,12 @@ import com.wangzan101.mika.ui.components.keepsKeyboard
 import com.wangzan101.mika.ui.components.pageBackground
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
@@ -56,11 +56,12 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import dev.chrisbanes.haze.HazeState
-import com.wangzan101.mika.ui.components.GlassBar
 import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaSize
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.VoiceSource
 import com.wangzan101.mika.i18n.trPlural
@@ -159,7 +160,6 @@ internal fun Composer(
     val keyboard = LocalSoftwareKeyboardController.current
     val field = remember { FocusRequester() }
     val ime = WindowInsets.ime
-    val nav = WindowInsets.navigationBars
     // 「松开 发送」和发送键一样直接发出
     val vh = androidx.compose.runtime.key(draftKey) { rememberVoiceHold(voice, onVoiceText, onVoiceSend?.let { send -> { text -> send(text) } }) }
     val vState = voiceState(vh)
@@ -235,15 +235,24 @@ internal fun Composer(
                 VoiceFloat(vh, vState, title, haze, reduceMotion)
             }
             Box(Modifier.fillMaxWidth()) {
-            // 实底卡片:半透明玻璃在两行身后衬的底不一致会显出两个色,输入栏不走高斯模糊
-            GlassBar(Modifier.fillMaxWidth().keepsKeyboard()) {
+            // Material 3 单行输入底座（28dp 圆角），＋、输入框、话筒与发送同一水平线，聚焦时钴蓝细边高亮
+            val composerShape = MikaShapes.Composer
+            val borderColor = if (fieldFocused) c.accent.copy(alpha = if (c.isDark) 0.72f else 0.55f) else c.edge
+            val borderWidth = if (fieldFocused) 1.25.dp else 0.5.dp
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .keepsKeyboard()
+                    .clip(composerShape)
+                    .background(OpenAskBrand.tonalCardBg(c.isDark))
+                    .border(borderWidth, borderColor, composerShape)
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 val canSend = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
                 else AttachTray.canSend(text, attachments, importing)
-                // 空着(没点进去、没字、也没附件引用这些)时一行:＋ / 提示 / 话筒 / 发送;点进去或有字变两行:
-                // 第一行纯输入,第二行按钮,字再多按钮排布也不动。同一个输入框只挪位置,切换时不丢焦点
-                val chipShown = mainModel.available && mainModel.label != null && (mainModel.override != null || mainModel.fallback)
-                val oneLine = !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown
-                ComposerLayout(oneLine, reduceMotion, Modifier.weight(1f)) {
+                // 单行布局：＋、输入框、话筒与发送在同一水平线，输入框占中间，层次清晰且焦点稳定
+                ComposerLayout(Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth()) {
                         val converting = vState is HoldToTalk.State.Converting
                         if (text.isEmpty() && !converting) {
@@ -288,7 +297,6 @@ internal fun Composer(
                                 Icon(MikaIcons.Plus, label, Modifier.size(20.dp), tint = c.ink)
                             }
                         }
-                        MainModelChip(mainModel, onClick = onMainModel, onReset = onResetMainModel, Modifier.padding(start = 2.dp))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // 话筒常驻:按住才听,点一下提示按住(引擎不可用则直接弹说明页);键盘出来以后长按输入框留给系统选字
@@ -305,22 +313,23 @@ internal fun Composer(
                         if ((busy || working) && !canSend) {
                             Box(
                                 Modifier.size(MikaSize.IconButton).clip(CircleShape)
+                                    .background(OpenAskBrand.sparkSoft(c.isDark))
                                     .clickable(onClickLabel = stringResource(R.string.chat_stop), onClick = onStop),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MikaIcons.Stop, stringResource(R.string.chat_stop), Modifier.size(26.dp), tint = c.ink)
+                                Icon(MikaIcons.Stop, stringResource(R.string.chat_stop), Modifier.size(26.dp), tint = OpenAskBrand.spark(c.isDark))
                             }
                         }
                         if (!(busy || working) || canSend) {
-                            // 可发时黑底白箭头(主操作);空输入灰底灰箭头——发送是主行动,空态也有圆底和＋/话筒拉开层级,但灰箭头表明还不可用。全用 token,深色主题自动反转
+                            // 可发时强调色实底白箭头(主操作);空输入灰底灰箭头——和 ＋/话筒拉开层级
                             Box(
                                 Modifier.size(MikaSize.IconButton)
                                     .clip(CircleShape)
-                                    .background(if (canSend) c.ink else c.neutralSoft)
+                                    .background(if (canSend) c.accent else c.fill)
                                     .clickable(enabled = canSend, onClickLabel = stringResource(R.string.chat_send)) { onSend() },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MikaIcons.Up, stringResource(R.string.chat_send), Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
+                                Icon(MikaIcons.Up, stringResource(R.string.chat_send), Modifier.size(20.dp), tint = if (canSend) c.onAccent else c.ink3)
                             }
                         }
                     }
@@ -334,40 +343,23 @@ internal fun Composer(
 }
 
 /**
- * 输入栏里三块的摆法:[content] 依次是输入框、左边的按钮(＋、模型标签)、右边的按钮(话筒、发送 / 停止)。
- * [oneLine] 时排成一行,输入框夹在两组按钮中间、竖着居中;否则输入框单占第一行,按钮在第二行左右两头。
- * 两种之间按比例插值,高度和位置一起滑过去;三块始终是同一批节点,输入框不会因为换行重建而丢焦点。
+ * 输入栏单行摆法：[content] 依次是输入框、左边的按钮(＋)、右边的按钮(话筒、发送 / 停止)。
+ * 三者同一水平线：输入框占中间剩余宽度，左右按钮贴边，整体垂直居中，节点稳定不会丢失焦点。
  */
 @Composable
-private fun ComposerLayout(oneLine: Boolean, reduceMotion: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val t by androidx.compose.animation.core.animateFloatAsState(
-        if (oneLine) 0f else 1f,
-        if (reduceMotion) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(220),
-        label = "composer-lines",
-    )
+private fun ComposerLayout(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     androidx.compose.ui.layout.Layout(content, modifier) { ms, cs ->
         val w = cs.maxWidth
         val lead = ms[1].measure(cs.copy(minWidth = 0, minHeight = 0))
         val trail = ms[2].measure(cs.copy(minWidth = 0, minHeight = 0))
-        val row = maxOf(lead.height, trail.height, MikaSize.IconButton.roundToPx())
-        // 两行时文字左缘对齐＋图标可视左缘(40dp 按钮内 20dp 图标居中,字形自身再内缩约 4dp),上面留 4
-        val twoStart = 14.dp.roundToPx()
-        val twoEnd = 8.dp.roundToPx()
-        val twoTop = 4.dp.roundToPx()
-        val oneStart = lead.width + 4.dp.roundToPx()
-        val oneEnd = trail.width + 4.dp.roundToPx()
-        fun mix(a: Int, b: Int) = (a + (b - a) * t).toInt()
-        val start = mix(oneStart, twoStart)
-        val fieldW = (w - start - mix(oneEnd, twoEnd)).coerceAtLeast(0)
+        val gap = 6.dp.roundToPx()
+        val fieldW = (w - lead.width - trail.width - gap * 2).coerceAtLeast(0)
         val field = ms[0].measure(androidx.compose.ui.unit.Constraints(minWidth = fieldW, maxWidth = fieldW))
-        val oneH = maxOf(row, field.height)
-        val twoH = twoTop + field.height + row
-        val h = mix(oneH, twoH)
+        val h = maxOf(lead.height, trail.height, field.height)
         layout(w, h) {
-            field.placeRelative(start, mix((oneH - field.height) / 2, twoTop))
-            val rowTop = mix((oneH - row) / 2, twoTop + field.height)
-            lead.placeRelative(0, rowTop + (row - lead.height) / 2)
-            trail.placeRelative(w - trail.width, rowTop + (row - trail.height) / 2)
+            lead.placeRelative(0, (h - lead.height) / 2)
+            field.placeRelative(lead.width + gap, (h - field.height) / 2)
+            trail.placeRelative(w - trail.width, (h - trail.height) / 2)
         }
     }
 }

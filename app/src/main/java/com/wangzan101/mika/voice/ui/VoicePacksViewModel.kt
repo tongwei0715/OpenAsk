@@ -87,8 +87,9 @@ class VoicePacksViewModel(
     private val recommended: VoicePackEntry?,
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val filter: (VoicePackEntry) -> Boolean = { true },
 ) {
-    private val packs = ops.packs.filter(ops::runnable)
+    private val packs = ops.packs.filter { filter(it) && ops.runnable(it) }
         .sortedBy { if (it.id == recommended?.id) 0 else 1 }
 
     val visible: Boolean get() = packs.isNotEmpty()
@@ -178,10 +179,15 @@ class VoicePacksViewModel(
 
     companion object {
         /** App 里的一份:清单、存放和安装器都是进程里共用的那一份;推荐按当前界面语言。 */
-        fun forApp(context: Context, scope: CoroutineScope): VoicePacksViewModel {
+        fun forApp(
+            context: Context,
+            scope: CoroutineScope,
+            filter: (VoicePackEntry) -> Boolean = { true },
+        ): VoicePacksViewModel {
             val ops = AppVoicePackOps.from(context)
             val recommended = ops.catalog?.let { OnDeviceLanguage.recommended(it, AppLanguage.current(context)) }
-            return VoicePacksViewModel(ops, recommended, scope)
+                ?.takeIf(filter)
+            return VoicePacksViewModel(ops, recommended, scope, filter = filter)
         }
     }
 }

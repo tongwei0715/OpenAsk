@@ -1,9 +1,6 @@
 package com.wangzan101.mika.chat.ui
 
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.remember
-import dev.chrisbanes.haze.HazeState
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.DirectionalIcon
@@ -12,6 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.TextButton
 import com.wangzan101.mika.chat.DeleteBatch
@@ -24,14 +22,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,6 +41,7 @@ import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaSize
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 import com.wangzan101.mika.about.ui.UpdateDot
 
 /** 侧栏顶上的小按钮:平时的「多选」和多选中的「取消」。 */
@@ -230,35 +225,36 @@ internal fun NavEntry(
     }
 }
 
-/** 有新版时在侧栏顶部的「新对话」左边:和设置/新对话同款的玻璃胶囊,写「更新」两个字;点开是新版说明和下载/安装,装上新版前一直在。 */
+/** 有新版时在设置左边:侧栏里唯一一块实心黑,写「更新」两个字;点开是新版说明和下载/安装,装上新版前一直在。 */
 @Composable
-internal fun UpdateButton(haze: HazeState, onClick: () -> Unit) {
+internal fun UpdateButton(onClick: () -> Unit) {
     val c = MikaTheme.colors
-    val label = stringResource(R.string.drawer_update)
-    val source = remember { MutableInteractionSource() }
     Row(
-        Modifier.height(36.dp).glass(haze, CircleShape, source)
-            .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
+        Modifier.height(36.dp).clip(CircleShape).background(c.ink)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 11.dp, end = 14.dp)
             .testTag("drawer-update"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(MikaIcons.Up, label, Modifier.size(16.dp), tint = c.ink)
-        Text(stringResource(R.string.drawer_update), style = MikaType.Body.copy(fontWeight = FontWeight.Medium), color = c.ink, maxLines = 1)
+        Icon(MikaIcons.Up, null, Modifier.size(16.dp), tint = c.surface)
+        Text(stringResource(R.string.drawer_update), style = MikaType.Body.copy(fontWeight = FontWeight.Medium), color = c.surface, maxLines = 1)
     }
 }
 
-/** 侧栏右上角的设置:玻璃圆按钮,和底部「新对话」同一种材质、上下对齐;有要处理的问题时右上角一个小红点(有新版走旁边的 [UpdateButton])。 */
+/** 侧栏右上角的设置：Material 3 色阶圆按钮；有待处理问题时右上角朱砂圆点提醒。 */
 @Composable
-internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
+internal fun SettingsButton(dot: Boolean, onClick: () -> Unit) {
     val c = MikaTheme.colors
     val label = stringResource(R.string.settings_title)
-    val source = remember { MutableInteractionSource() }
     Box(contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
-                .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
+            Modifier
+                .size(42.dp)
+                .clip(CircleShape)
+                .background(OpenAskBrand.tonalCardHighBg(c.isDark))
+                .border(0.5.dp, c.edge, CircleShape)
+                .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
                 .testTag("drawer-settings"),
             contentAlignment = Alignment.Center,
         ) {
@@ -266,27 +262,11 @@ internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) 
         }
         if (dot) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).size(12.dp)
-                    .background(c.bg, CircleShape).padding(2.dp)
-                    .background(c.bad, CircleShape).testTag("drawer-settings-dot"),
+                Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 2.dp).size(11.dp)
+                    .background(OpenAskBrand.tonalCardBg(c.isDark), CircleShape).padding(2.dp)
+                    .background(OpenAskBrand.spark(c.isDark), CircleShape).testTag("drawer-settings-dot"),
             )
         }
-    }
-}
-
-/** 顶部右边的新对话:和对话页顶栏的新对话在同一高度,和底部设置同材质。 */
-@Composable
-internal fun NewChatButton(haze: HazeState, onClick: () -> Unit) {
-    val c = MikaTheme.colors
-    val label = stringResource(R.string.chat_new)
-    val source = remember { MutableInteractionSource() }
-    Box(
-        Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
-            .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
-            .testTag("drawer-new"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(MikaIcons.New, label, Modifier.size(20.dp), tint = c.ink)
     }
 }
 

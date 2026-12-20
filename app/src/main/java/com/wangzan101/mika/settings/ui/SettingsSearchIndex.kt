@@ -53,6 +53,8 @@ internal object SettingsSearchIndex {
         ),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SHIZUKU, R.string.phone_shizuku_group, listOf(R.string.settings_phone_ops, R.string.phone_connection), SettingsRequirement.Recovery),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SPLASH_SKIP, R.string.settings_splash_skip, listOf(R.string.settings_phone_ops)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.OPENASK_ALLOW_SMS_READ, R.string.openask_allow_sms_read, listOf(R.string.settings_phone_ops)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.OPENASK_ALLOW_CLIPBOARD_READ, R.string.openask_allow_clipboard_read, listOf(R.string.settings_phone_ops)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_TASKS, R.string.device_local_title, listOf(R.string.settings_phone_ops, R.string.plans_screen_off_title)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_CREDENTIAL, R.string.device_access_credential, listOf(R.string.settings_phone_ops, R.string.plans_screen_off_title)),
         SettingsSearchEntry("permissions", Page(SettingsPage.Permissions), R.string.settings_permissions, emptyList()),
@@ -102,6 +104,11 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("personas", SettingsDestination.Personas, R.string.persona_title, emptyList(), SettingsRequirement.Personas),
 
         SettingsSearchEntry("backup", Page(SettingsPage.Backup), R.string.backup_title, emptyList()),
+        SettingsSearchEntry("openask_evolution", Page(SettingsPage.OpenAskEvolution), R.string.openask_evolution_title, emptyList()),
+        pageItem(SettingsPage.OpenAskEvolution, SettingsFocusKey.OPENASK_EVO_PACE, R.string.openask_evolution_auto_pace, listOf(R.string.openask_evolution_title)),
+        pageItem(SettingsPage.OpenAskEvolution, SettingsFocusKey.OPENASK_EVO_PROMPT, R.string.openask_evolution_prompt_guard, listOf(R.string.openask_evolution_title)),
+        pageItem(SettingsPage.OpenAskEvolution, SettingsFocusKey.OPENASK_EVO_REVIEW, R.string.openask_evolution_adaptive_review, listOf(R.string.openask_evolution_title)),
+        pageItem(SettingsPage.OpenAskEvolution, SettingsFocusKey.OPENASK_EVO_PROMOTE, R.string.openask_evolution_auto_promote, listOf(R.string.openask_evolution_title)),
 
         SettingsSearchEntry("advanced", Page(SettingsPage.Advanced), ADVANCED, emptyList()),
         SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), R.string.mcp_title, emptyList()),
