@@ -79,12 +79,12 @@ class AboutScreenTest {
     @Test
     fun showsHeroRowsNoteAndFooter() {
         about()
-        compose.onNodeWithText("Mika").assertIsDisplayed()
+        compose.onNodeWithText("OpenAsk").assertIsDisplayed()
         compose.onNodeWithText(AboutCopy.TAGLINE).assertIsDisplayed()
         compose.onNodeWithText("版本 0.1.0").assertIsDisplayed()
         compose.onNodeWithText("Beta").assertIsDisplayed()
         compose.onNodeWithText("· 构建 abc1234").assertIsDisplayed()
-        for (t in listOf("检查更新", "更新记录", "联系作者", "在 X 上关注", "反馈问题", "开源仓库", "使用说明", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
+        for (t in listOf("检查更新", "更新记录", AboutCopy.WEBSITE, AboutCopy.GUIDE, AboutCopy.PRIVACY, "反馈问题", "开源仓库", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
             scrollTo(t)
             compose.onNodeWithText(t).assertIsDisplayed()
         }
@@ -95,11 +95,11 @@ class AboutScreenTest {
     @Test
     fun externalRowsOpenLinks() {
         val calls = about()
-        for (t in listOf("在 X 上关注", "开源仓库", "使用说明")) {
+        for (t in listOf(AboutCopy.WEBSITE, AboutCopy.GUIDE, AboutCopy.PRIVACY, "开源仓库")) {
             scrollTo(t)
             compose.onNodeWithText(t).performClick()
         }
-        assertEquals(listOf(MikaLinks.X, MikaLinks.REPO, MikaLinks.README), calls.urls)
+        assertEquals(listOf(MikaLinks.WEBSITE, MikaLinks.GUIDE, MikaLinks.PRIVACY, MikaLinks.REPO), calls.urls)
     }
 
     @Test
@@ -144,6 +144,7 @@ class AboutScreenTest {
     /** 联系作者面板:作者微信码、提示和保存按钮都在,点保存走一次回调。 */
     @Test
     fun groupRowOpensGroupSheet() {
+        if (!MikaLinks.GROUP_QR_ENABLED) return
         val calls = about()
         scrollTo("联系作者")
         compose.onNodeWithText("联系作者").performClick()

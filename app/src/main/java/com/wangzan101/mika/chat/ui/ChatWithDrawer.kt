@@ -10,12 +10,10 @@ import com.wangzan101.mika.export.ExportConversationDialog
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
 import androidx.compose.runtime.mutableStateOf
 import com.wangzan101.mika.chat.DeleteImpact
@@ -70,6 +68,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import kotlin.math.roundToInt
 import com.wangzan101.mika.ui.theme.MikaMotion
 import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import com.wangzan101.mika.browser.ui.findActivity
@@ -440,9 +439,19 @@ fun ChatWithDrawer(
                         val offset = drawer.currentOffset
                         val reveal = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
                         IntOffset(-(reveal * backProgress.value).roundToInt(), 0)
-                    },
-                    // 与外层共用背景,让聊天卡片上下角的外侧阴影完整显示。
-                    containerColor = Color.Transparent,
+                    }.then(if (permanent) Modifier else Modifier.graphicsLayer {
+                        // 覆盖式抽屉:右侧圆角 + 随展开渐显的阴影,浮在遮罩之上。
+                        val offset = drawer.currentOffset
+                        val progress = if (drawerWidthPx > 0 && offset.isFinite())
+                            ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) else 0f
+                        shape = DrawerPanelShape
+                        clip = true
+                        shadowElevation = 16.dp.toPx() * progress * (1f - backProgress.value)
+                    }.let { base ->
+                        if (drawerColors.isDark) base.border(0.5.dp, drawerColors.edge, DrawerPanelShape) else base
+                    }),
+                    // 常驻双栏与外层共用背景;手机覆盖式抽屉用实色底与聊天页区分层级。
+                    containerColor = if (permanent) Color.Transparent else OpenAskBrand.tonalCardBg(drawerColors.isDark),
                     permanent = permanent,
                     open = open,
                     onShowScreen = if (screenAvailable) ({ preferConversations = false; vm.expandPip() }) else null,
@@ -554,43 +563,21 @@ fun ChatWithDrawer(
                         reveal * (1f - backProgress.value)
                     },
                     onDismiss = { close() },
+                    scrimColor = Color.Black.copy(alpha = if (drawerColors.isDark) 0.52f else 0.32f),
                     // 对话页上从左往右划拉出侧栏(拖着跟手);能左右滚的内容(宽表格、代码块等)先自己滚。
                     // 屏幕边缘保留给系统返回;侧栏开着时返回收起侧栏,关着时交回系统。
                     gesturesEnabled = !menuOpen,
                 ) { detail() }
             },
         ) {
-            // 使用抽屉同一份实时位移,聊天页宽度不变,和侧栏一起跟手平移;不能只在松手后播动画。
+            // 抽屉覆盖在聊天页之上;聊天页只随实时位移做轻微视差退让(减弱动效时不动),遮罩由 ChatNavigationDrawer 绘制。
             // offset 会自动镜像 RTL,和 Material 抽屉的起始边一致。
             Box(
                 (if (permanent) Modifier else Modifier.offset {
                     val offset = drawer.currentOffset
                     val push = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
-                    IntOffset((push * (1f - backProgress.value)).roundToInt(), 0)
-                }.fillMaxSize().graphicsLayer {
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
-                    // 现版 Kimi 的聊天页退成一张浮起的卡片:仅纵向略缩短,文字不被横向压窄。
-                    scaleY = 1f - 0.04f * progress
-                    shape = DrawerCardShape(progress)
-                    clip = progress > 0f
-                    shadowElevation = 16.dp.toPx() * progress
-                    // 参考图是柔和的四周阴影,减弱 Android 默认向下投射的重阴影。
-                    ambientShadowColor = drawerColors.floatShadow
-                    spotShadowColor = drawerColors.floatShadow.copy(alpha = 0.18f)
-                }.background(MikaTheme.colors.bg).drawWithContent {
-                    drawContent()
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
-                    // 深色主题里阴影不明显,用主题的细描边保留卡片边界。
-                    if (drawerColors.isDark && progress > 0f) drawRoundRect(
-                        color = drawerColors.edge.copy(alpha = drawerColors.edge.alpha * progress),
-                        cornerRadius = CornerRadius(32.dp.toPx() * progress, 32.dp.toPx() * progress / (1f - 0.04f * progress)),
-                        style = Stroke(1.dp.toPx()),
-                    )
-                }
+                    IntOffset((push * (1f - backProgress.value) * if (reduceMotion) 0f else DRAWER_PARALLAX).roundToInt(), 0)
+                }.fillMaxSize().background(MikaTheme.colors.bg)
                     .then(if (open) Modifier.clearAndSetSemantics {} else Modifier)
                     .testTag("drawer-chat")).fillMaxSize(),
             ) {
@@ -600,13 +587,6 @@ fun ChatWithDrawer(
                         if (!permanent) scope.launch { if (reduceMotion) drawer.snapTo(DrawerValue.Open) else drawer.open() }
                     }
                 }
-                // 跟手淡化聊天内容,视觉焦点留在侧栏;绘制阶段读取位移,不让整页每帧重组。
-                if (!permanent) Box(Modifier.fillMaxSize().drawBehind {
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
-                    drawRect(color = drawerColors.bg, alpha = 0.45f * progress)
-                })
             }
         }
         acting?.let { (item, bounds, searchAtLongPress) ->
@@ -738,6 +718,9 @@ fun ChatWithDrawer(
     }
 }
 }
+
+private val DrawerPanelShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+private const val DRAWER_PARALLAX = 0.16f
 
 private data class DrawerConversationAction(
     val item: DrawerConversation,

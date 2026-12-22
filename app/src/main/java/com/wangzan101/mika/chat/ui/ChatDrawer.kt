@@ -8,6 +8,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import com.wangzan101.mika.chat.DeleteBatch
 import com.wangzan101.mika.chat.Project
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +36,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -44,12 +47,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,10 +60,11 @@ import com.wangzan101.mika.chat.ConversationSearch
 import com.wangzan101.mika.settings.Prerequisites
 import androidx.compose.ui.geometry.Rect
 import com.wangzan101.mika.ui.components.MikaLogo
+import com.wangzan101.mika.ui.components.OpenAskWordmark
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.WordmarkWeight
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 
 /**
  * 侧栏:从起始边随聊天卡片一起滑出。顶部左边是标志,右边是设置(要处理的问题或有新版时带小红点);
@@ -132,7 +136,7 @@ fun ChatDrawer(
     onNewInProject: (String) -> Unit = {},
     onProjectActions: (Project, Rect) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
-    containerColor: Color = MikaTheme.colors.bg,
+    containerColor: Color = OpenAskBrand.tonalCardBg(MikaTheme.colors.isDark),
     permanent: Boolean = false,
     open: Boolean = true,
     onShowScreen: (() -> Unit)? = null,
@@ -149,7 +153,6 @@ fun ChatDrawer(
     var searchFocused by remember { mutableStateOf(false) }
     val searchMode = canSearch && !selecting && !archivedView && (searchFocused || query.isNotBlank())
     val focusManager = LocalFocusManager.current
-    val haze = remember { HazeState() }
     val barShown = !selecting && !archivedView
     Column(
         modifier.fillMaxHeight().then(if (permanent) Modifier else Modifier.widthIn(max = DrawerWidth)).fillMaxWidth()
@@ -157,24 +160,49 @@ fun ChatDrawer(
             .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars))
             .testTag("drawer"),
     ) {
-        // 刊头:logo 和「Mika」是要看的,不加底,下面留空和功能列表分开;设置是要按的,做成玻璃圆,在底部「新对话」正上方
+        // 刊头：使用最新 OpenAsk Logo + 字标；右侧设置按钮采用 Material 3 色阶圆钮
         Row(
             Modifier.fillMaxWidth().height(68.dp).padding(start = DrawerEdge, end = DrawerRowOuter),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MikaLogo(28.dp, shape = SquircleShape)
+            MikaLogo(32.dp, modifier = Modifier.border(0.5.dp, c.edge, SquircleShape), shape = SquircleShape)
             Spacer(Modifier.width(10.dp))
-            // 系统字、中等字重:「Mika」只是署名,不抢下面的功能
-            Text("Mika", style = MikaType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
-            Spacer(Modifier.weight(1f))
+            OpenAskWordmark(fontSize = 20.sp, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
             else {
-                onUpdate?.let { UpdateButton(haze, it); Spacer(Modifier.width(10.dp)) }
-                NewChatButton(haze, onClick = onNew)
+                onUpdate?.let { UpdateButton(it); Spacer(Modifier.width(10.dp)) }
+                SettingsButton(dot = !readiness(check).second, onClick = onSettings)
             }
         }
-        Spacer(Modifier.height(10.dp))
+        // 顶部显著胶囊主操作按钮：「新对话」（仅常态展示，多选/归档/搜索态收起）
+        if (shouldShowDrawerNewChatPill(selecting, archivedView, searchMode)) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = DrawerRowOuter, end = DrawerRowOuter, bottom = 10.dp)
+                    .height(46.dp)
+                    .clip(CircleShape)
+                    .background(OpenAskBrand.activePillBg(c.isDark))
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_new), onClick = onNew)
+                    .padding(horizontal = 16.dp)
+                    .testTag("drawer-new"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(MikaIcons.New, null, Modifier.size(19.dp), tint = OpenAskBrand.activePillInk(c.isDark))
+                Text(
+                    stringResource(R.string.chat_new),
+                    style = MikaType.BodyStrong.copy(fontWeight = FontWeight.SemiBold),
+                    color = OpenAskBrand.activePillInk(c.isDark),
+                    maxLines = 1,
+                )
+            }
+        } else {
+            Box(Modifier.fillMaxWidth().padding(horizontal = DrawerEdge).height(0.5.dp).background(c.hair))
+            Spacer(Modifier.height(8.dp))
+        }
         // 用户自己的东西和常用功能;设置里只放配置
         val entries = listOf(
             // 在手机外面找 Mika:别的 AI 来用它、从聊天软件发任务;地球留给浏览器,这里用链接和对话气泡
@@ -226,9 +254,9 @@ fun ChatDrawer(
                     }
                 }
                 LazyColumn(
-                    Modifier.fillMaxSize().hazeSource(haze), state = list,
-                    // 底下留出玻璃底栏的高度,最后一条也能滚上来露出
-                    contentPadding = PaddingValues(bottom = if (barShown) 84.dp else 12.dp),
+                    Modifier.fillMaxSize(), state = list,
+                    // 仅底部搜索栏实际渲染时留出底栏高度，避免空抽屉底部多余留白
+                    contentPadding = PaddingValues(bottom = if (barShown && canSearch) 84.dp else 12.dp),
                 ) {
                     if (searchActive) {
                         item("h-search") { SectionLabel(stringResource(R.string.drawer_search_results)) }
@@ -338,24 +366,22 @@ fun ChatDrawer(
                 }
             }
         }
-        if (barShown) {
-            // 屏幕最底下一层淡淡的渐变,对话滑到玻璃附近慢慢变淡,不是一刀切断
+        if (barShown && canSearch) {
             if (!searchMode) {
                 Box(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(72.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, c.bg.copy(alpha = 0.75f)))),
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(64.dp)
+                        .background(Brush.verticalGradient(listOf(containerColor.copy(alpha = 0f), containerColor.copy(alpha = 0.88f)))),
                 )
             }
             DrawerBottomBar(
-                haze, searching = searchMode, canSearch = canSearch,
+                searching = searchMode, canSearch = canSearch,
                 query = query, onQueryChange = onQueryChange,
                 onFocusChange = { searchFocused = it },
                 onCancel = {
                     onQueryChange("")
                     focusManager.clearFocus()
                 },
-                settingsDot = !readiness(check).second,
-                onSettings = onSettings,
+                containerColor = containerColor,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
@@ -370,5 +396,11 @@ fun ChatDrawer(
         }
     }
 }
+
+internal fun shouldShowDrawerNewChatPill(
+    selecting: Boolean,
+    archivedView: Boolean,
+    searchMode: Boolean,
+): Boolean = !selecting && !archivedView && !searchMode
 
 private enum class DrawerListMode { Normal, Search, Archive }

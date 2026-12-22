@@ -157,16 +157,21 @@ class VoiceCatalogStore(
      */
     @Synchronized
     fun removeVoicePack(packId: String) {
-        val ref = OnDeviceCatalog.ref(packId)
+        val sttRef = OnDeviceCatalog.ref(packId)
+        val ttsRef = OnDeviceCatalog.ttsRef(packId)
         commit { current ->
-            val models = current.models.filterNot { it.sameIdentity(ref.serviceId, ref.modelId) }
+            val models = current.models.filterNot { it.sameIdentity(OnDeviceCatalog.SERVICE_ID, packId) }
             val pruned = pruneSelections(current.selections, models)
-            val selected = (current.selections.stt as? SttSelection.Model)?.ref == ref
+            val sttSelected = (current.selections.stt as? SttSelection.Model)?.ref == sttRef
+            val ttsSelected = current.selections.tts == ttsRef
+            val nextSelections = pruned
+                .let { s -> if (sttSelected) s.copy(stt = SttSelection.Auto) else s }
+                .let { s -> if (ttsSelected && s.tts == null) s.copy(tts = SYSTEM_TTS_REF) else s }
             current.copy(
                 models = models,
-                selections = if (selected) pruned.copy(stt = SttSelection.Auto) else pruned,
+                selections = nextSelections,
                 verifications = current.verifications.filterNot {
-                    it.ref.serviceId == ref.serviceId && it.ref.modelId == ref.modelId
+                    it.ref.serviceId == OnDeviceCatalog.SERVICE_ID && it.ref.modelId == packId
                 },
             )
         }

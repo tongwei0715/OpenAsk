@@ -59,7 +59,7 @@ class A11yOnDisplayTest {
         private fun rebindAccessibility() {
             if (ScreenAccessibility.instance.value != null) return
             val key = "enabled_accessibility_services"
-            val mika = "com.wangzan101.mika/${MikaAccessibilityService::class.java.name}"
+            val mika = "ai.openask.app/${MikaAccessibilityService::class.java.name}"
             val enabled = shellCommand("settings get secure $key").trim().split(':')
             if (mika !in enabled) return
             try {

@@ -21,8 +21,9 @@ import java.util.UUID
  * 隐藏虚拟屏上读写,手机一直锁着、黑着(回归 0.1.62 之前的做法)。与 [enabled] 互不带动,默认开。
  * 两个占位还是各记各的:本机任务和远程来源的一次失败互不连累。
  */
-data class DeviceAccessConfig(val enabled: Boolean = true,
-    val virtualDisplayWhileLocked: Boolean = true,
+// OpenAsk D20: 亮屏解锁与锁屏虚拟屏执行均默认关闭，由用户按需显式开启。
+data class DeviceAccessConfig(val enabled: Boolean = false,
+    val virtualDisplayWhileLocked: Boolean = false,
     val kind: CredentialKind? = null, val blocked: Boolean = false, val localBlocked: Boolean = false,
     val revision: String = "")
 
@@ -105,11 +106,10 @@ class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher)
         // 旧文件是远程、本机两个开关:任一开着或存过锁屏密码就算开
         fun flag(key: String) = (o[key] as? JsonPrimitive)?.booleanOrNull == true
         val enabled = (o["unlock"] as? JsonPrimitive)?.booleanOrNull ?: (flag("enabled") || flag("local_enabled") || kind != null)
-        // 0.1.66 曾把「锁屏时在虚拟屏上办」默认关、并把 false 写进文件;现在默认开,没迁过标记的旧文件一律按开
+        // OpenAsk D20: 保持用户显式设置，未开启时不强制打开锁屏虚拟屏执行。
         val vdlRaw = (o["virtual_display_while_locked"] as? JsonPrimitive)?.booleanOrNull
-        val vdlMigrated = (o["vdl_migrated"] as? JsonPrimitive)?.booleanOrNull == true
         return DeviceAccessConfig(enabled = enabled,
-            virtualDisplayWhileLocked = !vdlMigrated || vdlRaw != false,
+            virtualDisplayWhileLocked = vdlRaw == true,
             kind = kind,
             blocked = (o["blocked"] as? JsonPrimitive)?.booleanOrNull == true,
             localBlocked = (o["local_blocked"] as? JsonPrimitive)?.booleanOrNull == true, revision = revision)

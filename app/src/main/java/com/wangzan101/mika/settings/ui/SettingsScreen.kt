@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -243,6 +245,17 @@ fun SettingsScreen(
     val mcpTokenClients by mcp.tokenClients.clients.collectAsState()
     val pluginRegistry = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).plugins }
     val pluginRecords by pluginRegistry.plugins.collectAsState()
+    val evolutionEngine = remember(context) { com.wangzan101.mika.evolution.OpenAskEvolutionEngine.get(context) }
+    val evolutionState by evolutionEngine.state.collectAsState()
+    val activeGuards = evolutionState.patternStreaks.count {
+        it.value >= com.wangzan101.mika.evolution.OpenAskEvolutionEngine.STREAK_THRESHOLD
+    }
+    val workflows = evolutionState.promotedQuickTasks.count { !it.dismissed }
+    val evolutionSummary = when {
+        activeGuards > 0 -> stringResource(R.string.openask_evolution_summary_guards, activeGuards, workflows)
+        workflows > 0 -> stringResource(R.string.openask_evolution_summary_workflows, workflows)
+        else -> null
+    }
     // 开发者选项只在调试版和性能测试版里列出:发布版的各开关按评测结果统一定默认值。
     // 主动能力不在里面:入口在设置首页,每个版本都有,默认关着
     val showDeveloper = com.wangzan101.mika.record.DetailedTraces.supportedBuild
@@ -326,6 +339,8 @@ fun SettingsScreen(
             capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             onOpenBackup = { page = SettingsPage.Backup },
+            onOpenEvolution = { page = SettingsPage.OpenAskEvolution },
+            evolutionSummary = evolutionSummary,
             onOpenPersonas = onOpenPersonas,
             onOpenAdvanced = { page = SettingsPage.Advanced },
             versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
@@ -375,6 +390,13 @@ fun SettingsScreen(
                 }
             }
             val usbCommand = remember { shellManager.usbScript.command() }
+            val sensitiveGate = remember(context) { com.wangzan101.mika.cap.phonedata.OpenAskSensitiveDataGate.get(context) }
+            var allowSmsRead by remember(sensitiveGate) { mutableStateOf(sensitiveGate.allowSmsRead()) }
+            var allowClipboardRead by remember(sensitiveGate) { mutableStateOf(sensitiveGate.allowClipboardRead()) }
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                allowSmsRead = sensitiveGate.allowSmsRead()
+                allowClipboardRead = sensitiveGate.allowClipboardRead()
+            }
             PhoneOpsScreen(
                 status, androidRelease, onProblem, onBack = back,
                 onRefreshShizuku = { shellManager.refreshShizukuAsync() },
@@ -409,6 +431,10 @@ fun SettingsScreen(
                         openPermission(SettingsPage.PhoneOps, it)
                     }
                 },
+                allowSmsRead = allowSmsRead,
+                onAllowSmsRead = { sensitiveGate.setAllowSmsRead(it); allowSmsRead = it },
+                allowClipboardRead = allowClipboardRead,
+                onAllowClipboardRead = { sensitiveGate.setAllowClipboardRead(it); allowClipboardRead = it },
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
             )
         }
@@ -473,6 +499,10 @@ fun SettingsScreen(
             onOpenPermission = { openPermission(SettingsPage.Proactive, it) })
         SettingsPage.ProactiveDiag -> com.wangzan101.mika.proactive.ui.ProactiveDiagScreen(onBack = back)
         SettingsPage.Backup -> BackupScreen(onBack = back)
+        SettingsPage.OpenAskEvolution -> com.wangzan101.mika.evolution.ui.OpenAskEvolutionScreen(
+            onBack = back,
+            scrollState = pageScrolls.of(SettingsPage.OpenAskEvolution),
+        )
     }
     }
     }
@@ -561,6 +591,8 @@ internal fun SettingsContent(
     language: AppLanguage = AppLanguage.System,
     onOpenLanguage: () -> Unit = {},
     onOpenBackup: (() -> Unit)? = null,
+    onOpenEvolution: (() -> Unit)? = null,
+    evolutionSummary: String? = null,
     onOpenPersonas: (() -> Unit)? = null,
     onOpenAdvanced: () -> Unit = {},
     /** 网页搜索此刻的设置,写在「模型」组那一行右边;为空(还没读出来)时不显示这一行。 */
@@ -588,6 +620,16 @@ internal fun SettingsContent(
         }
 
         StatusSummary(check, onProblem)
+        OpenAskReadinessCard(
+            status = status,
+            check = check,
+            mainModel = mainModel,
+            versionName = versionName,
+            evolutionSummary = evolutionSummary,
+            onOpenModels = onOpenModels,
+            onOpenPhoneOps = onOpenPhoneOps,
+            onOpenEvolution = onOpenEvolution,
+        )
 
         // 首页不写组名:每一行的名字已经说清是什么,同类的放进一张卡,卡与卡之间留空(见 docs/dev/ui.md「其他页面」)
         GroupCard {
@@ -683,10 +725,23 @@ internal fun SettingsContent(
 
         CardGap()
         GroupCard {
-            onOpenBackup?.let {
-                ListRow(MikaIcons.Data, stringResource(R.string.backup_title), first = true, onClick = it) { RowChevron() }
+            onOpenEvolution?.let { openEvolution ->
+                ListRow(
+                    MikaIcons.Spark,
+                    stringResource(R.string.openask_evolution_title),
+                    stringResource(R.string.openask_evolution_sub),
+                    first = true,
+                    onClick = openEvolution,
+                    modifier = Modifier.testTag("settings-openask-evolution"),
+                ) {
+                    evolutionSummary?.let { RowValue(it) }
+                    RowChevron()
+                }
             }
-            ListRow(MikaIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
+            onOpenBackup?.let {
+                ListRow(MikaIcons.Data, stringResource(R.string.backup_title), first = onOpenEvolution == null, onClick = it) { RowChevron() }
+            }
+            ListRow(MikaIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenEvolution == null && onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
         }
 
         // 关于不是设置(看版本、检查更新),单独一张卡放在最后

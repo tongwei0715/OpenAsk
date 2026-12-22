@@ -74,6 +74,7 @@ import com.wangzan101.mika.takeover.Takeover
 import com.wangzan101.mika.task.SteerNote
 import com.wangzan101.mika.task.SteerState
 import com.wangzan101.mika.task.unconsumed
+import com.wangzan101.mika.ui.components.OpenAskAnswerHeader
 import com.wangzan101.mika.ui.components.floatShadow
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
@@ -283,7 +284,7 @@ internal fun UserBubble(
 
 @Composable
 private fun UserBubbleText(words: String, source: String? = null) {
-    val padding = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)
+    val padding = Modifier.padding(horizontal = 15.dp, vertical = 10.dp)
     if (source == null) {
         Text(words, padding, style = BubbleText, color = MikaTheme.colors.ink)
         return
@@ -330,13 +331,16 @@ private fun LiftedMessage(shape: Shape, color: Color, content: @Composable () ->
 /** 对话页里截图缩略图的宽。 */
 private val ChatThumbWidth = 110.dp
 
-/** 正在生成的回答:和完成后的回答一样放在淡灰底上。 */
+/** 正在生成的回答：无框杂志式排版，上方附 OpenAsk 最新标志署名行。 */
 @Composable
 private fun DraftText(text: String, generating: Boolean) {
-    MarkdownText(
-        text, AnswerText.copy(color = MikaTheme.colors.ink),
-        Modifier.padding(bottom = ReplyGap).answerSurface(), streaming = generating,
-    )
+    Column(Modifier.fillMaxWidth().padding(bottom = ReplyGap)) {
+        OpenAskAnswerHeader()
+        MarkdownText(
+            text, AnswerText.copy(color = MikaTheme.colors.ink),
+            Modifier.answerSurface(), streaming = generating,
+        )
+    }
 }
 
 /** 结束后插话收成的弱化小字:右对齐、比正文淡一点点,紧跟用户消息下面,和主回答区分主从。 */
@@ -371,13 +375,12 @@ internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content
 internal val ReplyGap = 8.dp
 
 /**
- * Mika 回答的底:浅色下是浅灰实色,深色下是亮一级的实色;不叠透明、不加阴影。四角圆角一样。
- * 短的贴着字宽,长的铺满;前台回话、汇报、旧式回答都用这一种。
+ * OpenAsk 回答正文表面：去卡片边框的杂志式通栏排版，直接舒展在画布上，
+ * 与右侧不对称钴蓝用户气泡形成清晰一问一答层次。
  */
 @Composable
 internal fun Modifier.answerSurface(): Modifier =
-    background(MikaTheme.colors.answer, MikaShapes.AnswerBubble)
-        .padding(horizontal = 13.dp, vertical = 10.dp)
+    padding(horizontal = 2.dp, vertical = 4.dp)
 
 /** Mika 两次说话(不同两轮)之间的距离;同一轮里几块之间是 [ReplyGap]。 */
 internal val TurnGap = 12.dp

@@ -93,6 +93,8 @@ enum class TtsProtocol {
      * `endpoint` 是 wss 地址,空用 OpenAI 官方的。
      */
     OpenAiRealtimeSpeech,
+    /** On-device downloaded offline speech synthesis pack (sherpa-onnx OfflineTts). */
+    OnDevice,
 }
 
 /** How the two call features turn speech into a reply. */

@@ -2,6 +2,8 @@ package com.wangzan101.mika.voice.ondevice
 
 import com.wangzan101.mika.voice.model.SttBinding
 import com.wangzan101.mika.voice.model.SttProtocol
+import com.wangzan101.mika.voice.model.TtsBinding
+import com.wangzan101.mika.voice.model.TtsProtocol
 import com.wangzan101.mika.voice.model.VoiceAccount
 import com.wangzan101.mika.voice.model.VoiceCapability
 import com.wangzan101.mika.voice.model.VoiceModel
@@ -16,17 +18,33 @@ import com.wangzan101.mika.voice.model.VoiceService
  */
 object OnDeviceCatalog {
     const val SERVICE_ID = "on-device"
+    const val FAMILY_VITS_MELO = "vits_melo"
+    val TTS_FAMILIES = setOf(FAMILY_VITS_MELO)
     val SERVICE = VoiceService(SERVICE_ID, "On-device", VoiceAccount.None)
 
-    fun model(entry: VoicePackEntry): VoiceModel = VoiceModel(
-        serviceId = SERVICE_ID,
-        id = entry.id,
-        displayName = entry.displayName,
-        stt = SttBinding(SttProtocol.OnDevice, endpoint = entry.id),
-        origin = VoiceModelOrigin.Builtin,
-    )
+    fun isTtsFamily(family: String): Boolean = family in TTS_FAMILIES
+
+    fun model(entry: VoicePackEntry): VoiceModel = if (isTtsFamily(entry.family)) {
+        VoiceModel(
+            serviceId = SERVICE_ID,
+            id = entry.id,
+            displayName = entry.displayName,
+            tts = TtsBinding(TtsProtocol.OnDevice, endpoint = entry.id),
+            origin = VoiceModelOrigin.Builtin,
+        )
+    } else {
+        VoiceModel(
+            serviceId = SERVICE_ID,
+            id = entry.id,
+            displayName = entry.displayName,
+            stt = SttBinding(SttProtocol.OnDevice, endpoint = entry.id),
+            origin = VoiceModelOrigin.Builtin,
+        )
+    }
 
     fun ref(packId: String): VoiceModelRef = VoiceModelRef(SERVICE_ID, packId, VoiceCapability.STT)
+
+    fun ttsRef(packId: String): VoiceModelRef = VoiceModelRef(SERVICE_ID, packId, VoiceCapability.TTS)
 
     fun isOnDevice(ref: VoiceModelRef): Boolean = ref.serviceId == SERVICE_ID
 

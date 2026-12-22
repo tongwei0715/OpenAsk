@@ -5,11 +5,11 @@
 机械步骤由 `tools/release/release.py` 完成，每一步都检查，出错就停（只用标准库，需要 git、gh 和 Android SDK）：
 
 1. `python3 tools/release/release.py prepare [X]`：确认 main 干净且和远端一致，`versionCode` 加 1、`versionName` 改成新版本（默认补丁号加 1），提交 `release: bump version to X (versionCode N)`（只在本地），跑 `./gradlew :app:assembleRelease`（出包后自动接着跑 `signReleaseApks`），再核对两个包的包名、版本号和发布密钥证书。`app/build/outputs/apk/release/` 下得到：
-   - `Mika-vX.apk`：全架构包；
-   - `Mika-vX-arm64.apk`：只带 arm64-v8a 原生库的小包。
+   - `OpenAsk-vX.apk`：全架构包；
+   - `OpenAsk-vX-arm64.apk`：只带 arm64-v8a 原生库的小包。
    编译失败时修好后跑 `./gradlew :app:assembleRelease` 和 `release.py verify`，不要重跑 `prepare`（版本号会再加一次）。
 2. `python3 tools/release/release.py changes` 列出上个标签之后的提交，照之前版本的写法写更新说明：新功能、优化、修复三类，写用户能感到的变化。
-3. `python3 tools/release/release.py publish X <更新说明>`：推送 main，打标签 `vX`，创建 `Mika vX` 发布并标为最新，先传全架构包再传 arm64 包，最后核对远端附件。
+3. `python3 tools/release/release.py publish X <更新说明>`：推送 main，打标签 `vX`，创建 `OpenAsk vX` 发布并标为最新，先传全架构包再传 arm64 包，最后核对远端附件。
 
 脚本自带测试：`python3 -m unittest discover -s tools/release`。
 
@@ -22,7 +22,7 @@
 - **旧证书**：0.1.54 及以前的版本都是用一台开发机的调试证书签的（`CN=Android Debug`，SHA-256 `11d82266…3fa8`）。
 - **发布密钥**：从 0.1.55 起，新包都用发布密钥签（`CN=Mika, O=wangzan101`，SHA-256 `83a8dbc6…27d2`）。
 
-签名用的是 APK 签名 v3 的密钥轮换。仓库里的 `app/signing/mika.lineage` 是换钥证明：用旧证书签名，声明它的继任者是发布密钥。这个文件只包含证书和签名，没有私钥，可以公开。
+使用 OpenAsk 自有发布密钥直接签名（私钥库与口令保存在仓库外部的发版机本机配置中，不入库）。
 
 `signReleaseApks` 签包时，把两个签名者和这份换钥证明一起交给 `apksigner sign`，并设 `--rotation-min-sdk-version 28`。这样装着旧版的手机（minSdk 29，都认 v3）能直接覆盖升级，系统记下的签名历史是「旧证书 → 发布密钥」。
 

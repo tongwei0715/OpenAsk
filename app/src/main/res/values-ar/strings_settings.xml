@@ -2,7 +2,7 @@
 <resources>
     <string name="language_title">اللغة</string>
     <string name="language_prompt_title">اللغة</string>
-    <string name="language_prompt_hint">اختر اللغة التي يستخدمها Mika للتفكير وشرح الخطوات والردود.</string>
+    <string name="language_prompt_hint">اختر اللغة التي يستخدمها OpenAsk للتفكير وشرح الخطوات والردود.</string>
     <string name="language_search_hint">البحث عن لغة</string>
     <string name="language_prompt_confirm">تأكيد</string>
     <string name="language_prompt_dismiss">ليس الآن</string>
@@ -14,7 +14,7 @@
     <string name="settings_advanced">متقدم</string>
     <string name="settings_sandbox">بيئة التشغيل</string>
     <string name="settings_developer">خيارات المطوّر</string>
-    <string name="settings_about">حول Mika</string>
+    <string name="settings_about">حول OpenAsk</string>
     <string name="pill_unsupported">غير مدعوم</string>
     <string name="pill_available">جاهز</string>
     <string name="pill_needs_attention">يتطلب الانتباه</string>
@@ -39,13 +39,13 @@
     <string name="settings_pace_follow_global">الإيقاع العام</string>
     <string name="settings_pace_follow_global_now">الإيقاع العام (%1$s)</string>
     <string name="capsule_settings_title">الكبسولة العائمة</string>
-    <string name="capsule_settings_background">تغلق بعض الهواتف التطبيقات في الخلفية. إذا اختفت الكبسولة، اسمح لـ Mika بالعمل في الخلفية والبدء تلقائيًا من إعدادات النظام في هاتفك.</string>
+    <string name="capsule_settings_background">تغلق بعض الهواتف التطبيقات في الخلفية. إذا اختفت الكبسولة، اسمح لـ OpenAsk بالعمل في الخلفية والبدء تلقائيًا من إعدادات النظام في هاتفك.</string>
     <string name="capsule_mode_off">إيقاف</string>
     <string name="capsule_mode_tasks">أثناء المهام</string>
     <string name="capsule_mode_always">دائمًا</string>
     <string name="capsule_mode_off_detail">الإشعارات فقط</string>
     <string name="capsule_mode_tasks_detail">تظهر أثناء تنفيذ المهمة أو انتظارها لك، ثم تختفي بعد بضع ثوانٍ</string>
-    <string name="capsule_mode_always_detail">تُبقي أيقونة Mika على الشاشة حتى عند عدم وجود مهام</string>
+    <string name="capsule_mode_always_detail">تُبقي أيقونة OpenAsk على الشاشة حتى عند عدم وجود مهام</string>
     <string name="capsule_idle_opacity">عتامة الكبسولة عند السكون</string>
     <string name="capsule_card_size">حجم البطاقة</string>
     <string name="capsule_card_size_small">صغير</string>
@@ -55,11 +55,11 @@
     <string name="loading">جارٍ التحميل</string>
     <string name="clear">مسح</string>
     <string name="net_proxy">وكيل الشبكة</string>
-    <string name="net_proxy_hint">يُستخدم لطلبات نماذج Mika (المحادثة وقوائم النماذج وتسجيل الدخول إلى الحساب)، وتنزيل تحديثات التطبيق، ومتصفحه، والأوامر في «بيئة التشغيل» عند تفعيل الوصول إلى الشبكة هناك. تتصل العناوين على هذا الهاتف أو شبكتك المحلية (localhost و192.168.x.x و10.x.x.x والأسماء المنتهية بـ .local) مباشرةً دائمًا، لذلك تظل النماذج المحلية تعمل. يمكن أن يتضمن العنوان user:password@، ويُخزّن مشفرًا على هذا الهاتف. اتركه فارغًا للاتصال المباشر.</string>
+    <string name="net_proxy_hint">يُستخدم لطلبات نماذج OpenAsk (المحادثة وقوائم النماذج وتسجيل الدخول إلى الحساب)، وتنزيل تحديثات التطبيق، ومتصفحه، والأوامر في «بيئة التشغيل» عند تفعيل الوصول إلى الشبكة هناك. تتصل العناوين على هذا الهاتف أو شبكتك المحلية (localhost و192.168.x.x و10.x.x.x والأسماء المنتهية بـ .local) مباشرةً دائمًا، لذلك تظل النماذج المحلية تعمل. يمكن أن يتضمن العنوان user:password@، ويُخزّن مشفرًا على هذا الهاتف. اتركه فارغًا للاتصال المباشر.</string>
     <string name="net_proxy_summary">طلبات النموذج والتحديثات والمتصفح المدمج وأوامر بيئة الملفات تمر عبر هذا الوكيل.</string>
     <string name="details">التفاصيل</string>
     <string name="net_proxy_invalid">اكتبه بهذا الشكل http://host:port (تعمل أيضًا socks5 وsocks5h وhttps)، ويمكن إضافة user:password@ قبل المضيف.</string>
-    <string name="net_proxy_container_only">لا تُستخدم وكلاء https إلا لأوامر «بيئة التشغيل»؛ أما اتصالات Mika نفسها فتبقى مباشرة. استخدم http:// أو socks5:// لتغطية كل شيء.</string>
+    <string name="net_proxy_container_only">لا تُستخدم وكلاء https إلا لأوامر «بيئة التشغيل»؛ أما اتصالات OpenAsk نفسها فتبقى مباشرة. استخدم http:// أو socks5:// لتغطية كل شيء.</string>
     <string name="net_proxy_browser_unsupported">لا يستطيع WebView في هذا الهاتف استخدام وكيل منفصل، لذا يتصل متصفح التطبيق مباشرةً.</string>
     <string name="net_proxy_browser_socks_auth">لا يستطيع متصفح التطبيق استخدام وكيل SOCKS يتطلب اسم مستخدم وكلمة مرور، لذا يتصل مباشرةً.</string>
     <string name="net_proxy_unreachable">تعذر الوصول إلى وكيل الشبكة أو لم يُمرّر الطلب. تحقق من أن الوكيل يعمل ومن صحة العنوان في «الإعدادات › متقدم › وكيل الشبكة».</string>
@@ -106,7 +106,7 @@
     <string name="skin_accent_follow">لون التمييز من الصورة</string>
     <string name="skin_accent_follow_sub">يستخدم اللون الرئيسي في الصورة بدل لون التمييز أعلاه، إن وُجد</string>
     <string name="mcp_servers_title">خوادم MCP</string>
-    <string name="mcp_servers_empty_sub">أضف خادم MCP خارجيًا لإتاحة أدواته لـ Mika.</string>
+    <string name="mcp_servers_empty_sub">أضف خادم MCP خارجيًا لإتاحة أدواته لـ OpenAsk.</string>
     <string name="mcp_servers_name">الاسم</string>
     <string name="mcp_servers_url">عنوان URL للخادم</string>
     <string name="mcp_servers_token">رمز الوصول (اختياري)</string>
@@ -127,8 +127,8 @@
     <string name="mcp_servers_signing_in">بانتظار تسجيل الدخول من المتصفح…</string>
     <string name="mcp_servers_sign_in_ok">تم تسجيل الدخول. استخدم «حفظ واختبار» للتحقق من الأدوات.</string>
     <string name="mcp_servers_sign_in_failed">فشل تسجيل الدخول: %1$s</string>
-    <string name="mcp_oauth_page_ok">اكتمل تسجيل الدخول. يمكنك العودة إلى Mika.</string>
-    <string name="mcp_oauth_page_failed">فشل تسجيل الدخول. عُد إلى Mika وحاول مرة أخرى.</string>
+    <string name="mcp_oauth_page_ok">اكتمل تسجيل الدخول. يمكنك العودة إلى OpenAsk.</string>
+    <string name="mcp_oauth_page_failed">فشل تسجيل الدخول. عُد إلى OpenAsk وحاول مرة أخرى.</string>
     <string name="mcp_servers_run_failed">خوادم MCP غير متاحة: %1$s</string>
     <string name="mcp_servers_status_ok">متاح · %1$d أدوات</string>
     <string name="mcp_servers_status_fail">فشل الاتصال: %1$s</string>
@@ -164,7 +164,7 @@
     <string name="mcp_connect_view_tools">عرض الأدوات</string>
     <string name="mcp_connect_data_note">تُرسل طلباتك وبياناتك إلى هذه الخدمة.</string>
     <string name="mcp_connect_package_title">التنزيل مطلوب</string>
-    <string name="mcp_connect_package_body">لاستخدام هذا الخادم، سيُنزّل Mika هذه الحزمة ويخزّنها على الجهاز:\n%1$s %2$s\nمن %3$s</string>
+    <string name="mcp_connect_package_body">لاستخدام هذا الخادم، سيُنزّل OpenAsk هذه الحزمة ويخزّنها على الجهاز:\n%1$s %2$s\nمن %3$s</string>
     <string name="mcp_connect_package_confirm">تنزيل واتصال</string>
     <string name="mcp_connect_help">الحصول على مفتاح API</string>
     <string name="mcp_connect_official">الوثائق الرسمية</string>
@@ -178,7 +178,7 @@
     <string name="mcp_clear_token_title">مسح رمز الوصول المحفوظ؟</string>
     <string name="mcp_clear_token_body">يزيل رمز الوصول المحفوظ لهذا الخادم من هذا الهاتف. ستتصل الطلبات القادمة دون رمز.</string>
     <string name="mcp_manage_edit">تعديل التفاصيل</string>
-    <string name="mcp_manage_delete_note">الحذف يزيل هذا الخادم وبيانات الاعتماد المحفوظة من Mika، لكنه لا يلغي الوصول الذي منحته في الموقع الرسمي للخدمة.</string>
+    <string name="mcp_manage_delete_note">الحذف يزيل هذا الخادم وبيانات الاعتماد المحفوظة من OpenAsk، لكنه لا يلغي الوصول الذي منحته في الموقع الرسمي للخدمة.</string>
     <string name="mcp_custom_headers">ترويسات الطلب</string>
     <string name="mcp_custom_header_name">اسم الترويسة</string>
     <string name="mcp_custom_header_value">قيمة الترويسة</string>
@@ -202,7 +202,24 @@
     <string name="settings_search_hint">ابحث في الإعدادات</string>
     <string name="settings_search_empty">لا توجد إعدادات مطابقة</string>
     <string name="settings_splash_skip">تخطي إعلانات البدء</string>
-    <string name="settings_splash_skip_sub">عندما تفتح تطبيقًا بنفسك، يضغط Mika «تخطٍّ»</string>
+    <string name="settings_splash_skip_sub">عندما تفتح تطبيقًا بنفسك، يضغط OpenAsk «تخطٍّ»</string>
+    <string name="openask_sensitive_data_group">الوصول إلى البيانات الحساسة</string>
+    <string name="openask_allow_sms_read">السماح بقراءة الرسائل ورموز التحقق</string>
+    <string name="openask_allow_sms_read_sub">متوقف افتراضياً. فعّله فقط إذا أردت السماح لـ OpenAsk بقراءة الرسائل والرموز.</string>
+    <string name="openask_allow_clipboard_read">السماح بقراءة الحافظة</string>
+    <string name="openask_allow_clipboard_read_sub">متوقف افتراضياً. فعّله فقط إذا أردت السماح لـ OpenAsk بقراءة الحافظة.</string>
+    <string name="openask_evolution_title">مركز التطور الذاتي</string>
+    <string name="openask_evolution_sub">الضبط الذاتي وتدقيق الخبرة وتشخيص Pro</string>
+    <string name="openask_evolution_auto_pace">تكييف وتيرة التطبيقات تلقائياً</string>
+    <string name="openask_evolution_auto_pace_sub">يبطئ الوتيرة تلقائياً للتطبيقات كثيرة الأعطال مع إمكانية التراجع بنقرة واحدة</string>
+    <string name="openask_evolution_prompt_guard">إرشادات أوامر ذاتية التصحيح</string>
+    <string name="openask_evolution_prompt_guard_sub">يضيف تنبيهاً مقتضباً فقط بعد تكرار نفس الخطأ مرتين أو أكثر مع الحفاظ على ذاكرة الأوامر</string>
+    <string name="openask_evolution_adaptive_review">مراجعة تكيفية للإجابة النهائية</string>
+    <string name="openask_evolution_adaptive_review_sub">يفعّل التحقق النهائي تلقائياً للتطبيقات التي شهدت إخفاقات حديثة فقط</string>
+    <string name="openask_evolution_auto_promote">ترقية المهام المتكررة تلقائياً</string>
+    <string name="openask_evolution_auto_promote_sub">يعرض المسارات الناجحة 3 مرات فأكثر كاختصارات سريعة في الشاشة الرئيسية</string>
+    <string name="openask_evolution_summary_workflows">%1$d اختصارات</string>
+    <string name="openask_evolution_summary_guards">%1$d حماية · %2$d مهام</string>
     <plurals name="settings_memory_count">
         <item quantity="zero">لا عناصر (%1$d)</item>
         <item quantity="one">عنصر واحد (%1$d)</item>
@@ -223,6 +240,6 @@
     <string name="mcp_servers_added">المضافة · %1$d</string>
     <string name="mcp_catalog_section">دليل الخدمات · %1$d</string>
     <string name="mcp_catalog_added">مضاف</string>
-    <string name="settings_sandbox_sub">حيث يعالج Mika الملفات ويشغّل النصوص البرمجية</string>
+    <string name="settings_sandbox_sub">حيث يعالج OpenAsk الملفات ويشغّل النصوص البرمجية</string>
     <string name="settings_sandbox_aliases">بيئة معزولة بيئة الحوسبة</string>
 </resources>

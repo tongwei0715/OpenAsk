@@ -159,6 +159,24 @@ internal class RunTeardown(
             outcome = outcome ?: RunOutcome.Unknown,
             noticeTainted = noticeTainted() || k.agent.carriedObserved,
         ))
+        if (runId != null) {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val runEvents = k.runRecords?.events(runId).orEmpty()
+                    val spanMs = if (runEvents.size >= 2) (runEvents.last().atMs - runEvents.first().atMs).coerceAtLeast(0L) else 0L
+                    com.wangzan101.mika.evolution.OpenAskEvolutionEngine.get(service).recordRun(
+                        com.wangzan101.mika.evolution.RunSignalInput(
+                            runId = runId,
+                            goal = k.agent.taskText ?: goal,
+                            end = end,
+                            outcome = outcome ?: RunOutcome.Unknown,
+                            events = runEvents,
+                            durationMs = spanMs,
+                        ),
+                    )
+                }.onFailure { MikaLog.w(TAG, "evolution record failed", it) }
+            }
+        }
         if (runId == null || notes.memoryNotes.isEmpty() && notes.usedMemory.isEmpty() && notes.skillNotes.isEmpty()) return
         memoryRuntime.publish(notes)
         withContext(Dispatchers.IO) {

@@ -47,7 +47,11 @@ import kotlinx.serialization.json.put
 import kotlin.coroutines.resume
 
 /** 媒体与文件索引、设备状态、位置、使用时长、App 存储占用、系统设置与开关、屏幕、剪贴板。 */
-internal class DeviceData(private val context: Context, private val shell: ShellBroker) {
+internal class DeviceData(
+    private val context: Context,
+    private val shell: ShellBroker,
+    private val sensitiveGate: OpenAskSensitiveDataGate = OpenAskSensitiveDataGate.get(context),
+) {
     private val resolver = context.contentResolver
     private val pm = context.packageManager
 
@@ -169,7 +173,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         val to = parseTimeEnd(args.s("to")) ?: System.currentTimeMillis()
         val from = parseTime(args.s("from")) ?: java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         val stats = usm.queryAndAggregateUsageStats(from, to)
-        if (stats.isEmpty()) throw SecurityException("Usage access is not granted to Mika.")
+        if (stats.isEmpty()) throw SecurityException("Usage access is not granted to OpenAsk.")
         val only = args.s("key")
         val items = stats.values.filter { it.totalTimeInForeground > 0 && (only == null || it.packageName == only) }
             .sortedByDescending { it.totalTimeInForeground }.take(args.limit(30)).map { s -> buildJsonObject {
@@ -378,25 +382,53 @@ internal class DeviceData(private val context: Context, private val shell: Shell
 
     suspend fun clipboard(): JsonObject {
         val text = clipNow()
-        return okResult { put("text", text); if (text == null) put("note", "The clipboard is empty or Android did not let Mika read it.") }
+        return okResult { put("text", text); if (text == null) put("note", "The clipboard is empty or Android did not let OpenAsk read it.") }
     }
 
-    suspend fun clipboardWrite(args: JsonObject): JsonObject {
-        val text = args.s("value") ?: return failResult("missing_value", "value is the text to copy.")
-        val before = clipNow()
-        withContext(Dispatchers.Main) { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text)) }
-        var after = clipNow()
-        if (after != text) {
-            shell.helper()?.let { runCatching { it.setClipText(text) } }
-            after = clipNow()
-        }
-        return readback(prim(before), prim(after), prim(text))
-    }
+    suspend fun clipboardWrite(args: JsonObject): JsonObject = executeClipboardWrite(
+        args = args,
+        allowRead = sensitiveGate.allowClipboardRead(),
+        readNow = ::clipNow,
+        writePrimary = { text ->
+            withContext(Dispatchers.Main) {
+                runCatching {
+                    val cm = context.getSystemService(ClipboardManager::class.java) ?: error("ClipboardManager unavailable")
+                    cm.setPrimaryClip(ClipData.newPlainText("OpenAsk", text))
+                }.isSuccess
+            }
+        },
+        writeShellFallback = { text ->
+            shell.helper()?.let { sh -> runCatching { sh.setClipText(text) }.isSuccess } ?: false
+        },
+    )
 
     private companion object {
         val TOGGLES = listOf("wifi", "bluetooth", "mobile_data", "airplane", "location", "nfc", "dnd", "auto_rotate")
         const val LOCATION_WAIT_MS = 15_000L
     }
+}
+
+/** 分离剪贴板写入与读取门禁逻辑，便于 JVM 单测验证禁读路径不触发系统剪贴板读取。 */
+internal suspend fun executeClipboardWrite(
+    args: JsonObject,
+    allowRead: Boolean,
+    readNow: suspend () -> String?,
+    writePrimary: suspend (String) -> Boolean,
+    writeShellFallback: suspend (String) -> Boolean,
+): JsonObject {
+    val text = args.s("value") ?: return failResult("missing_value", "value is the text to copy.")
+    if (!allowRead) {
+        val wrote = writePrimary(text)
+        return readback(null, if (wrote) prim(text) else null, prim(text))
+    }
+    val before = readNow()
+    writePrimary(text)
+    var after = readNow()
+    if (after != text) {
+        writeShellFallback(text)
+        after = readNow()
+    }
+    return readback(prim(before), prim(after), prim(text))
 }
 
 /** 一个应用的存储占用;[dataBytes] 已包含 [cacheBytes]。 */

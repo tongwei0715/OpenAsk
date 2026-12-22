@@ -162,7 +162,7 @@ class CallSettings(
             maxCallSeconds = CallPolicy.DEFAULT_SECONDS,
             audioMode = prefs.getString("audio_mode", null)?.let(CallAudioMode::valueOf) ?: defaults.audioMode,
             credentialsConfigured = runCatching { readLegacyCredentials() }.getOrNull() != null,
-            summaryEnabled = prefs.getBoolean("summary_enabled", true),
+            summaryEnabled = prefs.getBoolean("summary_enabled", false),
             recordAudio = prefs.getBoolean("record_audio", false),
             audioCheckFailed = prefs.getBoolean("audio_check_failed", false),
             greeting = CallPolicy.migrateDefaultGreeting(prefs.getString("greeting", defaults.greeting).orEmpty())
