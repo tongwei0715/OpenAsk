@@ -4,7 +4,7 @@
 Updates three files under <site_dir>:
   1. releases.json (structured changelog ledger + channel links)
   2. update.json   (updater-compatible JSON feed)
-  3. index.html    (inline DEFAULT_RELEASE_DATA fallback + static pre-JS HTML anchors)
+  3. index.html    (inline window.DEFAULT_RELEASE_DATA fallback + static pre-JS HTML anchors)
 
 Standard library only. Fails loud on missing anchors, malformed dates/versions, or missing bilingual notes.
 """
@@ -107,28 +107,6 @@ def parse_bilingual_notes(notes_text: str) -> dict[str, list[str]]:
     return buckets
 
 
-def _render_highlight_li(text: str, idx: int) -> str:
-    zh_sep = text.find("：")
-    en_sep = text.find(": ")
-    if 0 < zh_sep <= 28:
-        lead = html.escape(text[: zh_sep + 1], quote=False)
-        body = html.escape(text[zh_sep + 1 :], quote=False)
-        rendered = f"<strong>{lead}</strong>{body}"
-    elif 0 < en_sep <= 52:
-        lead = html.escape(text[: en_sep + 2], quote=False)
-        body = html.escape(text[en_sep + 2 :], quote=False)
-        rendered = f"<strong>{lead}</strong>{body}"
-    else:
-        rendered = html.escape(text, quote=False)
-    num = f"{idx + 1:02d}"
-    return (
-        '              <li class="release-highlight-item">\n'
-        f'                <span class="release-highlight-idx tabular">{num}</span>\n'
-        f'                <p class="release-highlight-text">{rendered}</p>\n'
-        "              </li>"
-    )
-
-
 def _require_subn(pattern: str, repl: str, text: str, label: str, flags: int = 0) -> str:
     updated, count = re.subn(pattern, repl, text, count=1, flags=flags)
     if count != 1:
@@ -138,7 +116,7 @@ def _require_subn(pattern: str, repl: str, text: str, label: str, flags: int = 0
 
 def _set_tag_attr(attrs: str, name: str, value: str | None) -> str:
     """Set, replace, or remove an HTML attribute inside an opening tag."""
-    pattern = rf'\s+{re.escape(name)}(?:="[^"]*")?'
+    pattern = rf'\s+{re.escape(name)}(?:="[^"]*")?(?=\s|$)'
     if value is None:
         return re.sub(pattern, "", attrs)
     attr_text = name if value == "" else f'{name}="{html.escape(value, quote=True)}"'
@@ -150,19 +128,17 @@ def _set_tag_attr(attrs: str, name: str, value: str | None) -> str:
 def _update_static_download_elements(
     updated: str,
     *,
-    tag: str,
-    size_label: str,
     sha256_hex: str,
     resolved_apk_url: str,
     releases_page_url: str,
 ) -> str:
-    """Keep static pre-JS HTML download anchors, pills, and SHA-256 aligned when present."""
+    """Keep static pre-JS HTML download anchors and SHA-256 aligned (fail loud on drift)."""
     has_direct = bool(resolved_apk_url)
     cn_primary = f"https://edgeone.gh-proxy.org/{resolved_apk_url}" if has_direct else ""
     cn_backup = f"https://gh-proxy.com/{resolved_apk_url}" if has_direct else ""
     global_url = resolved_apk_url or releases_page_url
 
-    def _rewrite_anchor(attrs: str, *, href: str, channel_state: str | None, external_blank: bool) -> str:
+    def _rewrite_anchor(attrs: str, *, href: str, external_blank: bool) -> str:
         attrs = _set_tag_attr(attrs, "href", href)
         if has_direct and not external_blank:
             attrs = _set_tag_attr(attrs, "download", "")
@@ -176,90 +152,63 @@ def _update_static_download_elements(
             attrs = _set_tag_attr(attrs, "download", None)
             attrs = _set_tag_attr(attrs, "target", None)
             attrs = _set_tag_attr(attrs, "rel", None)
-        if channel_state is not None:
-            attrs = _set_tag_attr(attrs, "data-channel-state", channel_state)
         return attrs
 
-    updated = re.sub(
+    updated = _require_subn(
         r'<a\b([^>]*\bid="dl-cn-primary"[^>]*)>',
         lambda m: "<a" + _rewrite_anchor(
             m.group(1),
             href=cn_primary if has_direct else "#changelog",
-            channel_state="active" if has_direct else "pending",
             external_blank=False,
         ) + ">",
         updated,
-        count=1,
+        "#dl-cn-primary",
     )
-    updated = re.sub(
+    updated = _require_subn(
         r'<a\b([^>]*\bid="dl-cn-backup"[^>]*)>',
         lambda m: "<a" + _rewrite_anchor(
             m.group(1),
             href=cn_backup if has_direct else "#changelog",
-            channel_state="active" if has_direct else "pending",
             external_blank=False,
         ) + ">",
         updated,
-        count=1,
+        "#dl-cn-backup",
     )
-    updated = re.sub(
+    updated = _require_subn(
         r'<a\b([^>]*\bid="dl-global"[^>]*)>',
         lambda m: "<a" + _rewrite_anchor(
             m.group(1),
             href=global_url,
-            channel_state="active" if has_direct else "releases",
             external_blank=not has_direct,
         ) + ">",
         updated,
-        count=1,
+        "#dl-global",
     )
-    updated = re.sub(
-        r'<a\b([^>]*\bdata-apk-download\b[^>]*)>',
+    updated, primary_count = re.subn(
+        r'<a\b([^>]*\sdata-apk-primary(?:="[^"]*")?(?=\s|>)[^>]*)>',
         lambda m: "<a" + _rewrite_anchor(
             m.group(1),
             href=cn_primary if has_direct else "#download",
-            channel_state=None,
             external_blank=False,
         ) + ">",
         updated,
     )
-
-    cl_status_text = (
-        f"{size_label} · 可直链下载" if (has_direct and size_label)
-        else ("可直链下载" if has_direct else (f"{size_label} · 首发打包中" if size_label else "首发打包中"))
-    )
-    updated = re.sub(
-        r'<span\b([^>]*\bid="changelog-latest-status"[^>]*)>[^<]*</span>',
-        lambda m: f'<span{_set_tag_attr(m.group(1), "data-ready", "true" if has_direct else "false")}>{html.escape(cl_status_text, quote=False)}</span>',
-        updated,
-        count=1,
-    )
-
-    dl_pill_text = (
-        (f"{tag} 正式版已就绪 · 三通道支持一键直下 · {size_label}" if size_label else f"{tag} 正式版已就绪 · 三通道支持一键直下")
-        if has_direct
-        else "首发签名安装包准备中 · 上传后自动开启直下"
-    )
-    updated = re.sub(
-        r'<p\b([^>]*\bid="download-status-pill"[^>]*)>[^<]*</p>',
-        lambda m: f'<p{_set_tag_attr(m.group(1), "data-ready", "true" if has_direct else "false")}>{html.escape(dl_pill_text, quote=False)}</p>',
-        updated,
-        count=1,
-    )
+    if primary_count < 1:
+        raise SyncSiteError("Expected at least 1 [data-apk-primary] anchor in index.html, found 0")
 
     if sha256_hex:
-        updated = re.sub(
-            r'<p\b([^>]*\bid="download-sha256"[^>]*)>[^<]*</p>',
-            lambda m: f'<p{_set_tag_attr(m.group(1), "hidden", None)}>SHA-256: {html.escape(sha256_hex, quote=False)}</p>',
+        updated = _require_subn(
+            r'<span\b([^>]*\bid="dl-sha"[^>]*)>[^<]*</span>',
+            lambda m: f'<span{_set_tag_attr(m.group(1), "hidden", None)}>SHA-256: {html.escape(sha256_hex, quote=False)}</span>',
             updated,
-            count=1,
+            "#dl-sha",
         )
     else:
-        updated = re.sub(
-            r'<p\b([^>]*\bid="download-sha256"[^>]*)>[^<]*</p>',
-            lambda m: f'<p{_set_tag_attr(m.group(1), "hidden", "")}></p>',
+        updated = _require_subn(
+            r'<span\b([^>]*\bid="dl-sha"[^>]*)>[^<]*</span>',
+            lambda m: f'<span{_set_tag_attr(m.group(1), "hidden", "")}></span>',
             updated,
-            count=1,
+            "#dl-sha",
         )
     return updated
 
@@ -274,7 +223,6 @@ def _update_index_html(
     sha256_hex: str,
     resolved_apk_url: str,
     releases_page_url: str,
-    zh_highlights: list[str],
     history_count: int,
 ) -> str:
     # 1. Replace AUTO_RELEASE_INFO inline JSON fallback
@@ -289,56 +237,51 @@ def _update_index_html(
     json_blob = json.dumps(release_data, ensure_ascii=False, indent=2).replace("</", "<\\/")
     indented_lines = [f"{indent}{line}" if line else "" for line in json_blob.splitlines()]
     indented_blob = "\n".join(indented_lines)
-    replacement = f"{indent}{start_marker}\n{indent}const DEFAULT_RELEASE_DATA = {indented_blob.lstrip()};\n{indent}{end_marker}"
+    replacement = f"{indent}{start_marker}\n{indent}window.DEFAULT_RELEASE_DATA = {indented_blob.lstrip()};\n{indent}{end_marker}"
     line_end = html_text.find("\n", e_idx)
     if line_end < 0:
         line_end = len(html_text)
     updated = html_text[:line_start] + replacement + html_text[line_end:]
 
-    # 2. Keep static pre-JS fallback DOM elements aligned
+    # 2. Keep static pre-JS fallback DOM elements aligned (Pure Swiss Monograph schema)
     updated = _require_subn(
-        r'(<span[^>]*id="hero-version-tag"[^>]*>)[^<]*(</span>)',
+        r'(<span\b[^>]*\bid="hero-spec-text"[^>]*>)[^\s<·]+(\s*·\s*[^<]*</span>)',
         lambda m: f"{m.group(1)}{html.escape(tag, quote=False)}{m.group(2)}",
         updated,
-        "#hero-version-tag",
+        "#hero-spec-text",
     )
     updated = _require_subn(
-        r'(<span[^>]*id="changelog-latest-version"[^>]*>)[^<]*(</span>)',
+        r'(<span\b[^>]*\bid="release-ver-tag"[^>]*>)[^<]*(</span>)',
         lambda m: f"{m.group(1)}{html.escape(tag, quote=False)}{m.group(2)}",
         updated,
-        "#changelog-latest-version",
+        "#release-ver-tag",
+    )
+    has_direct = bool(resolved_apk_url)
+    status_text = (
+        (f"{size_label} · 三通道可直链下载" if size_label else "三通道可直链下载")
+        if has_direct
+        else "打包准备中"
     )
     updated = _require_subn(
-        r'<time class="release-date tabular" id="changelog-latest-date" datetime="[^"]*">[^<]*</time>',
-        f'<time class="release-date tabular" id="changelog-latest-date" datetime="{date_str}">{date_str}</time>',
+        r'<span\b([^>]*\bid="release-status-pill"[^>]*)>[^<]*</span>',
+        lambda m: f"<span{m.group(1)}>{html.escape(status_text, quote=False)}</span>",
         updated,
-        "#changelog-latest-date",
+        "#release-status-pill",
     )
-    primary_meta = f"{tag} · {size_label}" if size_label else tag
     updated = _require_subn(
-        r'(<span[^>]*id="dl-primary-meta"[^>]*>)[^<]*(</span>)',
-        lambda m: f"{m.group(1)}{html.escape(primary_meta, quote=False)}{m.group(2)}",
+        r'<time\b([^>]*\bid="release-date"[^>]*)>[^<]*</time>',
+        lambda m: f'<time{_set_tag_attr(m.group(1), "datetime", date_str)}>{date_str}</time>',
         updated,
-        "#dl-primary-meta",
-    )
-    li_block = "\n".join(_render_highlight_li(line, i) for i, line in enumerate(zh_highlights))
-    updated = _require_subn(
-        r'(<ul[^>]*id="changelog-highlights-list"[^>]*>)\s*.*?\s*(</ul>)',
-        lambda m: f"{m.group(1)}\n{li_block}\n            {m.group(2)}",
-        updated,
-        "#changelog-highlights-list",
-        flags=re.DOTALL,
+        "#release-date",
     )
     updated = _require_subn(
-        r'(<span[^>]*id="archive-count"[^>]*>)[^<]*(</span>)',
-        lambda m: f"{m.group(1)}{history_count} 个版本{m.group(2)}",
+        r'(<span\b[^>]*\bid="archive-count"[^>]*>)[^<]*(</span>)',
+        lambda m: f"{m.group(1)}{history_count} 个往期版本{m.group(2)}",
         updated,
         "#archive-count",
     )
     return _update_static_download_elements(
         updated,
-        tag=tag,
-        size_label=size_label,
         sha256_hex=sha256_hex,
         resolved_apk_url=resolved_apk_url,
         releases_page_url=releases_page_url,
@@ -485,7 +428,6 @@ def sync_site(
         sha256_hex=sha256_hex,
         resolved_apk_url=resolved_apk_url,
         releases_page_url=release_data["releasesPageUrl"],
-        zh_highlights=highlights["zh"],
         history_count=len(deduped_history),
     )
 
