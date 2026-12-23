@@ -17,9 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tongwei0715/OpenAsk/releases/latest"><img src="https://img.shields.io/github/v/release/tongwei0715/OpenAsk?include_prereleases&style=flat-square&label=版本&color=1B3FE4" alt="最新版本" /></a>
-  <a href="https://github.com/tongwei0715/OpenAsk/releases"><img src="https://img.shields.io/github/downloads/tongwei0715/OpenAsk/total?style=flat-square&label=下载量&color=187550" alt="累计下载量" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/tongwei0715/OpenAsk?style=flat-square&label=协议&color=516178" alt="Apache-2.0 开源协议" /></a>
+  <a href="https://github.com/tongwei0715/OpenAsk/releases/latest"><img src="https://img.shields.io/github/v/release/tongwei0715/OpenAsk?include_prereleases&style=flat-square&label=%E7%89%88%E6%9C%AC&color=1B3FE4" alt="最新版本" /></a>
+  <a href="https://github.com/tongwei0715/OpenAsk/releases"><img src="https://img.shields.io/github/downloads/tongwei0715/OpenAsk/total?style=flat-square&label=%E4%B8%8B%E8%BD%BD%E9%87%8F&color=187550" alt="累计下载量" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/tongwei0715/OpenAsk?style=flat-square&label=%E5%8D%8F%E8%AE%AE&color=516178" alt="Apache-2.0 开源协议" /></a>
 </p>
 
 </div>
