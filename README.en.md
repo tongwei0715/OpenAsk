@@ -1,1 +1,1 @@
-The English README is now [README.md](README.md). · 英文说明已移到 [README.md](README.md)。
+The English README is [README.md](README.md). · 中文说明请查看 [README.zh-CN.md](README.zh-CN.md)。

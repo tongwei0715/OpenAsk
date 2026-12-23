@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">OpenAsk — 说一句，把事办完。</title>
+  <desc id="hero-desc">OpenAsk 端侧 Android AI 助手：双声共鸣波五路端侧分流（后台虚拟屏、内置浏览器、Linux 沙箱、AI 电话、本地文件）与金色敏感操作确认闸。</desc>
+
+  <!-- Outer Swiss canvas -->
+  <rect width="1200" height="380" rx="16" fill="#05070B" />
+  <rect x="16" y="16" width="1168" height="348" rx="12" fill="#0F141D" stroke="#232C3B" stroke-width="1" />
+
+  <!-- Subtle vertical Swiss divider -->
+  <line x1="656" y1="36" x2="656" y2="344" stroke="#232C3B" stroke-width="1" />
+
+  <!-- Left 56%: Identity & Value -->
+  <g id="hero-left" transform="translate(48 44)">
+    <!-- Spec badge -->
+    <rect x="0" y="0" width="352" height="34" rx="6" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+    <circle cx="18" cy="17" r="4.5" fill="#57C794" />
+    <text x="34" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="500" fill="#B8C4D4">ai.openask.app  ·  v{{OPENASK_VERSION}}</text>
+
+    <!-- Brand mark + Wordmark -->
+    <g transform="translate(0.0 56.0) scale(0.7600)">
+      <rect width="100" height="100" rx="22.5" fill="#141B27" stroke="#2A364B" stroke-width="1.6" />
+      <g fill="none" stroke="#5B8CFF" stroke-width="7.344" stroke-linecap="round">
+        <path d="M 20.8400 47.0840 A 32.0760 32.0760 0 0 1 52.9160 79.1600" />
+        <path d="M 20.8400 61.3400 A 17.8200 17.8200 0 0 1 38.6600 79.1600" />
+        <path d="M 79.1600 52.9160 A 32.0760 32.0760 0 0 1 47.0840 20.8400" />
+        <path d="M 79.1600 38.6600 A 17.8200 17.8200 0 0 1 61.3400 20.8400" />
+      </g>
+    </g>
+    <text x="96" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.6" fill="#F5F5F5">OpenAsk<tspan fill="#5B8CFF">.</tspan></text>
+
+    <!-- Tagline -->
+    <text x="0" y="188" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="-0.4" fill="#F5F5F5">说一句，把事办完。</text>
+    <text x="0" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#B8C4D4">住在 Android 手机里的端侧 AI 助手。</text>
+
+    <!-- Bottom hairline + Metadata -->
+    <line x1="0" y1="256" x2="576" y2="256" stroke="#232C3B" stroke-width="1" />
+    <text x="0" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="500" fill="#8E99A8">Android 10+ · 免 Root · 零云端中转 · 自有密钥</text>
+  </g>
+
+  <!-- Right 44%: Deterministic Swiss Dipole & 5-Lane Dispatch -->
+  <g id="hero-diagram">
+    <g fill="none" stroke="#6A788D" stroke-width="1.5" stroke-linecap="square">
+    <path d="M 680 45 V 36 H 689" />
+    <path d="M 1143 36 H 1152 V 45" />
+    <path d="M 680 335 V 344 H 689" />
+    <path d="M 1143 344 H 1152 V 335" />
+  </g>
+    <text x="698" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="16" font-weight="600" letter-spacing="0.6" fill="#8E99A8">端侧双极分流 · 五路本地通道</text>
+
+    <!-- Dipole harmonic wave field on left -->
+    <g fill="none" stroke="#5B8CFF" stroke-linecap="round">
+      <circle cx="746" cy="174" r="50" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="3 5" />
+      <circle cx="746" cy="174" r="36" stroke-opacity="0.30" stroke-width="1.5" />
+      <path d="M 722 160 A 28 28 0 0 1 750 188" stroke-width="3.2" />
+      <path d="M 722 172 A 16 16 0 0 1 738 188" stroke-width="3.2" />
+      <path d="M 770 188 A 28 28 0 0 1 742 160" stroke-width="3.2" />
+      <path d="M 770 176 A 16 16 0 0 1 754 160" stroke-width="3.2" />
+    </g>
+    <text x="746" y="250" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="600" fill="#B8C4D4">一句话</text>
+
+    <!-- 5 Dispatch curves -->
+    <path d="M 772 174 C 808 174, 840 92, 896 92" fill="none" stroke="#5B8CFF" stroke-width="2.2" />
+    <circle cx="896" cy="92" r="3.5" fill="#5B8CFF" />
+    <path d="M 772 174 C 808 174, 840 133, 896 133" fill="none" stroke="#33549E" stroke-width="1.6" />
+    <circle cx="896" cy="133" r="3.5" fill="#5B8CFF" />
+    <path d="M 772 174 C 808 174, 840 174, 896 174" fill="none" stroke="#5B8CFF" stroke-width="2.2" />
+    <circle cx="896" cy="174" r="3.5" fill="#5B8CFF" />
+    <path d="M 772 174 C 808 174, 840 215, 896 215" fill="none" stroke="#33549E" stroke-width="1.6" />
+    <circle cx="896" cy="215" r="3.5" fill="#5B8CFF" />
+    <path d="M 772 174 C 808 174, 840 256, 896 256" fill="none" stroke="#33549E" stroke-width="1.6" />
+    <circle cx="896" cy="256" r="3.5" fill="#5B8CFF" />
+
+    <!-- 5 Lane nodes -->
+    <g transform="translate(906 76)">
+      <rect width="236" height="32" rx="6" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+      <text x="12" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="16" font-weight="600" fill="#5B8CFF">01</text>
+      <text x="44" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#F5F5F5">后台虚拟屏</text>
+    </g>
+    <g transform="translate(906 117)">
+      <rect width="236" height="32" rx="6" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+      <text x="12" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="16" font-weight="600" fill="#5B8CFF">02</text>
+      <text x="44" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#F5F5F5">内置浏览器</text>
+    </g>
+    <g transform="translate(906 158)">
+      <rect width="236" height="32" rx="6" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+      <text x="12" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="16" font-weight="600" fill="#5B8CFF">03</text>
+      <text x="44" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#F5F5F5">Linux 沙箱</text>
+    </g>
+    <g transform="translate(906 199)">
+      <rect width="236" height="32" rx="6" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+      <text x="12" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="16" font-weight="600" fill="#5B8CFF">04</text>
+      <text x="44" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#F5F5F5">AI 电话</text>
+    </g>
+    <g transform="translate(906 240)">
+      <rect width="236" height="32" rx="6" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+      <text x="12" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="16" font-weight="600" fill="#5B8CFF">05</text>
+      <text x="44" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#F5F5F5">本地文件</text>
+    </g>
+
+    <!-- Gold confirmation gate bar -->
+    <g transform="translate(698 288)">
+      <rect width="436" height="42" rx="8" fill="#261E0F" stroke="#695124" stroke-width="1.4" stroke-dasharray="5 3" />
+      <circle cx="24" cy="21" r="8" fill="none" stroke="#E9B44C" stroke-width="2" />
+      <circle cx="24" cy="21" r="3" fill="#E9B44C" />
+      <text x="44" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#E9B44C">¥ · HOLD  付款与敏感操作默认暂停</text>
+    </g>
+  </g>
+</svg>

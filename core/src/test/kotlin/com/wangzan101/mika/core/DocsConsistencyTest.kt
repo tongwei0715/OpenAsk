@@ -58,7 +58,7 @@ class DocsConsistencyTest {
     }
 
     private fun docs(): List<File> {
-        val list = mutableListOf(File(root, "README.md"), File(root, "eval/README.md"), File(root, "tools/sandbox/README.md"))
+        val list = mutableListOf(File(root, "README.md"), File(root, "README.zh-CN.md"), File(root, "eval/README.md"), File(root, "tools/sandbox/README.md"))
         File(root, "docs").takeIf { it.isDirectory }?.walkTopDown()?.filter { it.isFile && it.extension == "md" }?.let { list += it }
         return list.filter { it.isFile }
     }

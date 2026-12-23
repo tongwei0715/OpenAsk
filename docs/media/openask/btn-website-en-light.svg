@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="76" viewBox="0 0 360 76" role="img" aria-labelledby="btn-title btn-desc">
+  <title id="btn-title">Visit OpenAsk official website openask.ai</title>
+  <desc id="btn-desc">Visit openask.ai — OFFICIAL WEBSITE · 3 CHANNELS</desc>
+  <rect x="1" y="1" width="358" height="74" rx="12" fill="#FFFFFF" stroke="#C5D0DF" stroke-width="1.5" />
+  <g transform="translate(20 20) scale(0.36)" fill="none" stroke="#1B3FE4" stroke-width="8.5" stroke-linecap="round"><path d="M 20.84 47.08 A 32.08 32.08 0 0 1 52.92 79.16" /><path d="M 20.84 61.34 A 17.82 17.82 0 0 1 38.66 79.16" /><path d="M 79.16 52.92 A 32.08 32.08 0 0 1 47.08 20.84" /><path d="M 79.16 38.66 A 17.82 17.82 0 0 1 61.34 20.84" /></g>
+  <text x="68" y="29" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600" letter-spacing="0.4" fill="#516178">OFFICIAL WEBSITE · 3 CHANNELS</text>
+  <text x="68" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#0B1B33">Visit openask.ai</text>
+  <path fill="none" stroke="#0B1B33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M 322 44 L 334 32 M 325 32 H 334 V 41" />
+</svg>

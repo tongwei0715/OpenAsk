@@ -29,10 +29,16 @@ RESIDUE_PATTERNS = [
     ("mika_ug_latn", re.compile(r"\bMuka")),
 ]
 
-# Only for non-Kotlin files (Gradle build script, docs/sandbox files)
-ALLOW_NON_KT_LINE_PATTERNS = [
+# Whole-line skip only for Gradle/Kotlin package, import, and preserved namespace declarations
+ALLOW_NON_KT_WHOLE_LINE_PATTERNS = [
     re.compile(r"^\s*(?:package|import)\s+"),
     re.compile(r'^\s*namespace\s*=\s*"com\.wangzan101\.mika"'),
+]
+
+# Substring-only masking for non-Kotlin files (so co-occurring unallowlisted Mika/wangzan101 on the same line is caught!)
+ALLOW_NON_KT_SUBSTRING_PATTERNS = [
+    re.compile(r"(?:app/src/(?:main|test)/java|core/src/(?:main|test)/kotlin)/com/wangzan101/mika/"),
+    re.compile(r"com\.wangzan101\.mika\.(?:mcp\.(?:McpService|USB_ON|USB_OFF)|ui\.MainActivity|a11y\.MikaAccessibilityService)"),
 ]
 
 # Explicit, narrow allowlist for preserved internal protocols, component classes,
@@ -54,7 +60,7 @@ ALLOW_SHARED_PATTERNS = [
     re.compile(r'Mika \(Upstream\)|Based on Mika|https://github\.com/wangzan101/mika|Copyright 2026 wangzan101|Copyright \(c\) 2026 Mika authors|FlashPhone'),
 ]
 
-ALLOW_ALL_LINE_PATTERNS = ALLOW_NON_KT_LINE_PATTERNS + ALLOW_SHARED_PATTERNS
+ALLOW_NON_KT_MASK_PATTERNS = ALLOW_NON_KT_SUBSTRING_PATTERNS + ALLOW_SHARED_PATTERNS
 
 
 def _scan_raw_string(text: str, i: int, n: int, line: int, out: list[tuple[int, str]]) -> tuple[int, int]:
@@ -218,8 +224,11 @@ def _scan_text(text: str, rel: str) -> list[tuple[int, str, str]]:
                 check_line = re.sub(r"<!--.*?-->", "", check_line)
             check_line = re.sub(r'\bname="[^"]+"', "", check_line)
             check_line = re.sub(r'@style/Theme\.Mika\b', "", check_line)
-        if any(p.search(check_line) for p in ALLOW_ALL_LINE_PATTERNS):
+        if any(p.search(check_line) for p in ALLOW_NON_KT_WHOLE_LINE_PATTERNS):
             continue
+        # P1-3: mask only allowlisted substrings so any co-occurring unallowlisted residue on the same line is still caught
+        for pat in ALLOW_NON_KT_MASK_PATTERNS:
+            check_line = pat.sub("", check_line)
         if not check_line.strip():
             continue
         for label, pat in RESIDUE_PATTERNS:
@@ -236,6 +245,9 @@ def _scan_file(path: Path, rel: str) -> list[tuple[int, str, str]]:
 def _collect_targets() -> list[Path]:
     targets: list[Path] = []
     fixed = [
+        "README.md",
+        "README.zh-CN.md",
+        "README.en.md",
         "app/build.gradle.kts",
         "app/src/main/assets/voice-models/catalog.json",
         "app/src/main/assets/voice-models/tts_catalog.json",
@@ -249,6 +261,17 @@ def _collect_targets() -> list[Path]:
     for rel in fixed:
         p = ROOT / rel
         if p.is_file():
+            targets.append(p)
+
+    for p in sorted((ROOT / "docs").glob("*.md")):
+        targets.append(p)
+    readme_dir = ROOT / "docs/readme"
+    if readme_dir.is_dir():
+        for p in sorted(readme_dir.rglob("*.md")):
+            targets.append(p)
+    openask_media = ROOT / "docs/media/openask"
+    if openask_media.is_dir():
+        for p in sorted(openask_media.glob("*.svg")):
             targets.append(p)
 
     for p in sorted((ROOT / "app/src/main/res").glob("values*/strings*.xml")):
@@ -295,7 +318,14 @@ def _self_test() -> int:
     h5 = _scan_text(r'val e = "escaped \${\"Mika\"}"' + "\n", "Test.kt")
     assert h5 == [(1, "brand_word", r'"escaped \${\"Mika\"}"')], f"case5: {h5}"
 
-    print("check_residue.py --self-test OK: 5/5 lexer assertions passed.")
+    # 6. Non-Kotlin mixed line: allowlisted source path + unallowlisted Mika on the same line MUST be caught
+    h6 = _scan_text(
+        "- `app/src/main/java/com/wangzan101/mika/backup/BackupEngine.kt`: used by Mika\n",
+        "docs/backup-export-import.en.md",
+    )
+    assert h6 == [(1, "brand_word", "- `app/src/main/java/com/wangzan101/mika/backup/BackupEngine.kt`: used by Mika")], f"case6: {h6}"
+
+    print("check_residue.py --self-test OK: 6/6 lexer & masking assertions passed.")
     return 0
 
 

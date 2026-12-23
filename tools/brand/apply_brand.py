@@ -15,7 +15,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -23,6 +25,7 @@ from pathlib import Path
 
 from brand_config import ROOT, load_config
 import build_icons
+import readme_buttons
 
 
 class RebrandError(RuntimeError):
@@ -1419,26 +1422,51 @@ def _apply_repo_rules_and_app_tests(editor: Editor, cfg: dict) -> None:
     repo = cfg["links"]["github_repo"]
     voice_tag = cfg["links"]["voice_models_tag"]
 
-    # Step A: repoTest consistency rules
+    # Step A: repoTest consistency rules (P2-1: append OpenAsk root entries via set union)
+    openask_root_union = ' + setOf("AGENTS.md", "AI_DEV_HANDOFF.md", "DEVELOPMENT_LOG.md", "PROJECT_DEV_SPEC.md", "README.zh-CN.md", "brand")'
+    repo_rules_rel = "core/src/test/kotlin/com/wangzan101/mika/core/RepoRulesTest.kt"
+    repo_rules_text = (ROOT / repo_rules_rel).read_text(encoding="utf-8")
+    if openask_root_union not in repo_rules_text:
+        updated_rr, rr_count = re.subn(
+            r'(    @Test fun repoRootHoldsOnlyKnownEntries\(\) \{\n        val allowed = setOf\([^)]*\))(?:\s*\+\s*setOf\([^)]*\))?',
+            rf'\g<1>{openask_root_union}',
+            repo_rules_text,
+            count=1,
+        )
+        if rr_count != 1:
+            raise RebrandError(f"{repo_rules_rel}: repoRootHoldsOnlyKnownEntries anchor not found")
+        editor.write(repo_rules_rel, updated_rr)
+
+    # P1-2: include root README.zh-CN.md in core/build.gradle.kts repoTest inputs & DocsConsistencyTest
     editor.replace_pairs(
-        "core/src/test/kotlin/com/wangzan101/mika/core/RepoRulesTest.kt",
+        "core/build.gradle.kts",
         [(
-            '        val allowed = setOf(\n'
-            '            ".gitattributes", ".github", ".gitignore", "LICENSE", "NOTICE", "README.en.md", "README.md",\n'
-            '            "app", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",\n'
-            '            "gradlew", "gradlew.bat", "licenses", "openspec", "plugins", "settings.gradle.kts", "tools",\n'
-            '        )',
-            '        val allowed = setOf(\n'
-            '            ".gitattributes", ".github", ".gitignore", "AGENTS.md", "AI_DEV_HANDOFF.md", "DEVELOPMENT_LOG.md",\n'
-            '            "LICENSE", "NOTICE", "PROJECT_DEV_SPEC.md", "README.en.md", "README.md", "app", "brand",\n'
-            '            "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",\n'
-            '            "gradlew", "gradlew.bat", "licenses", "openspec", "plugins", "settings.gradle.kts", "tools",\n'
-            '        )',
+            'inputs.files(rootProject.file("README.md"), rootProject.file("tools/sandbox/README.md")).withPropertyName("docsFiles")',
+            'inputs.files(rootProject.file("README.md"), rootProject.file("README.zh-CN.md"), rootProject.file("tools/sandbox/README.md")).withPropertyName("docsFiles")',
         )],
+    )
+    editor.replace_pairs(
+        "core/src/testFixtures/kotlin/com/wangzan101/mika/core/docs/ReadmeSections.kt",
+        [('const val README_ZH = "docs/readme/README.zh-CN.md"', 'const val README_ZH = "README.zh-CN.md"')],
+    )
+    # P0-3: resilient regex for ReadmeTranslationsTest.TRANSLATIONS & localized image stem pattern
+    editor.require_regex_sub(
+        "core/src/test/kotlin/com/wangzan101/mika/core/docs/ReadmeTranslationsTest.kt",
+        r'val TRANSLATIONS = listOf\(ReadmeSections\.README_ZH\)(?:\s*\+\s*listOf\([^)]*\)\.map \{[^}]*\})?',
+        'val TRANSLATIONS = listOf(ReadmeSections.README_ZH)',
+    )
+    editor.require_regex_sub(
+        "core/src/test/kotlin/com/wangzan101/mika/core/docs/ReadmeTranslationsTest.kt",
+        r'private val LANGUAGE = Regex\("""[^"]+"""\)',
+        'private val LANGUAGE = Regex("""[.-](en|zh-CN|zh-Hant|zh|ja|ko|es|tr|vi|pt|ru|id|ar|fa|ug-Latn|ug)[.-](?=[^/]+$)""")',
     )
     editor.replace_pairs(
         "core/src/test/kotlin/com/wangzan101/mika/core/DocsConsistencyTest.kt",
         [
+            (
+                'val list = mutableListOf(File(root, "README.md"), File(root, "eval/README.md"), File(root, "tools/sandbox/README.md"))',
+                'val list = mutableListOf(File(root, "README.md"), File(root, "README.zh-CN.md"), File(root, "eval/README.md"), File(root, "tools/sandbox/README.md"))',
+            ),
             (
                 '    @Test fun docsDoNotHardCodeCounts() {\n'
                 '        val bad = docs().flatMap { doc ->',
@@ -1474,8 +1502,6 @@ def _apply_repo_rules_and_app_tests(editor: Editor, cfg: dict) -> None:
              f"使用 {bname} 自有发布密钥直接签名（私钥库与口令保存在仓库外部的发版机本机配置中，不入库）。"),
         ],
     )
-    editor.replace_pairs("README.md", [("改 Mika 自己的设置", f"改 {bname} 自己的设置")])
-    editor.replace_pairs("docs/readme/README.zh-CN.md", [("改 Mika 自己的设置", f"改 {bname} 自己的设置")])
 
     # Ensure root .gitignore blocks local secrets & agent scratch across upstream tag replays
     gi_marker = "# OpenAsk local secrets & agent scratch"
@@ -1615,31 +1641,197 @@ def _apply_repo_rules_and_app_tests(editor: Editor, cfg: dict) -> None:
     )
 
 
-def _apply_overlays(editor: Editor, cfg: dict) -> None:
-    """Sync standalone OpenAsk files from brand/overlays/** into the workspace."""
-    overlays_root = ROOT / "brand/overlays"
-    if not overlays_root.is_dir():
+_GENERATED_BLOCK_RE = re.compile(
+    r"(<!-- generated:([\w-]+):start -->)(.*?)(<!-- generated:\2:end -->)",
+    re.DOTALL,
+)
+
+
+def _extract_generated_blocks(path: Path, cfg: dict) -> dict[str, str]:
+    """Read live <!-- generated:<name>:start/end --> blocks from a README and rebrand natural-language prose."""
+    if not path.is_file():
+        return {}
+    text = path.read_text(encoding="utf-8")
+    blocks: dict[str, str] = {}
+    for m in _GENERATED_BLOCK_RE.finditer(text):
+        blocks[m.group(2)] = _rebrand_prose(m.group(3), cfg)
+    return blocks
+
+
+def _splice_generated_blocks(template: str, live_blocks: dict[str, str]) -> str:
+    """Preserve live workspace generated blocks inside README templates so ./gradlew updateReadme stays verify-clean."""
+    if not live_blocks:
+        return template
+
+    def repl(m: re.Match[str]) -> str:
+        name = m.group(2)
+        if name in live_blocks:
+            return f"{m.group(1)}{live_blocks[name]}{m.group(4)}"
+        return m.group(0)
+
+    return _GENERATED_BLOCK_RE.sub(repl, template)
+
+
+def _readme_fingerprint(readme_text: str) -> str:
+    """Match ReadmeTranslationsTest.fingerprint(): SHA-256[:12] after stripping generated blocks and normalizing LF."""
+    normalized = _GENERATED_BLOCK_RE.sub("", readme_text.replace("\r\n", "\n"))
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:12]
+
+
+def _remove_empty_dirs(root_dir: Path) -> None:
+    """Remove empty subdirectories bottom-up after file cleanup."""
+    if not root_dir.is_dir():
         return
+    for dirpath, _dirnames, _filenames in os.walk(root_dir, topdown=False):
+        p = Path(dirpath)
+        try:
+            if not any(p.iterdir()):
+                p.rmdir()
+        except OSError:
+            pass
+
+
+def _rebrand_public_doc(text: str, cfg: dict) -> str:
+    """Rebrand public user-facing docs/*.md while preserving Kotlin source paths & Redline-3 constants."""
+    bname = cfg["brand"]["name"]
+    apk_prefix = cfg["android"]["apk_prefix"]
+    app_id = cfg["android"]["application_id"]
+    repo = cfg["links"]["github_repo"]
+    s = text
+    s = s.replace("https://api.github.com/repos/wangzan101/Mika", f"https://api.github.com/repos/{repo}")
+    s = s.replace("https://api.github.com/repos/wangzan101/mika", f"https://api.github.com/repos/{repo}")
+    s = s.replace("https://github.com/wangzan101/Mika.git", f"https://github.com/{repo}.git")
+    s = s.replace("https://github.com/wangzan101/mika.git", f"https://github.com/{repo}.git")
+    s = s.replace("https://github.com/wangzan101/Mika", f"https://github.com/{repo}")
+    s = s.replace("https://github.com/wangzan101/mika", f"https://github.com/{repo}")
+    s = s.replace("wangzan101/Mika", repo)
+    s = re.sub(r"(?<!com/)wangzan101/mika", repo, s)
+    s = s.replace("readme/README.zh-CN.md", "../README.zh-CN.md")
+    # P2-2: align docs/features.md section citations with OpenAsk README.zh-CN.md headings
+    s = s.replace("里「能做什么」每一项的细节", "里「运行机制」每一项的细节")
+    s = s.replace("里「能做什么」下面的折叠段", "里「支持的模型、内置知识与系统要求」下面的折叠段")
+    # P1-1: fix translated anchor links whose headings switched from Mika -> OpenAsk
+    s = s.replace("#先开无障碍后面-mika-帮你点", "#先开无障碍后面-openask-帮你点")
+    s = s.replace("#turn-on-accessibility-first-then-mika-taps-for-you", "#turn-on-accessibility-first-then-openask-taps-for-you")
+    s = s.replace("/sdcard/Android/data/com.wangzan101.mika/", f"/sdcard/Android/data/{app_id}/")
+    s = s.replace(" -n com.wangzan101.mika/.ui.MainActivity", f" -n {app_id}/com.wangzan101.mika.ui.MainActivity")
+    s = s.replace(" -n com.wangzan101.mika/.mcp.McpService", f" -n {app_id}/com.wangzan101.mika.mcp.McpService")
+    s = s.replace("com.wangzan101.mika/com.wangzan101.mika.a11y.MikaAccessibilityService", f"{app_id}/com.wangzan101.mika.a11y.MikaAccessibilityService")
+    s = s.replace("com.wangzan101.mika/.a11y.MikaAccessibilityService", f"{app_id}/com.wangzan101.mika.a11y.MikaAccessibilityService")
+    s = s.replace("--package com.wangzan101.mika.dev", f"--package {app_id}.dev")
+    s = s.replace("`com.wangzan101.mika.dev`", f"`{app_id}.dev`")
+    s = s.replace("`com.wangzan101.mika`", f"`{app_id}`")
+    s = s.replace("whitelist +com.wangzan101.mika", f"whitelist +{app_id}")
+    s = s.replace("Added: com.wangzan101.mika", f"Added: {app_id}")
+    s = s.replace("grep com.wangzan101.mika", f"grep {app_id}")
+    s = s.replace("-p com.wangzan101.mika", f"-p {app_id}")
+    s = s.replace("pm grant com.wangzan101.mika", f"pm grant {app_id}")
+    s = s.replace("dumpsys package com.wangzan101.mika", f"dumpsys package {app_id}")
+    s = s.replace("com.wangzan101.mika:helper", f"{app_id}:helper")
+    s = s.replace("... com.wangzan101.mika`", f"... {app_id}`")
+    s = s.replace("Mika-<ver>", f"{apk_prefix}-<ver>")
+    s = s.replace("Mika-v", f"{apk_prefix}-v")
+    s = s.replace("Mika-Dev", f"{apk_prefix}-Dev")
+    # Avoid turning standalone backticked `Mika` into `OpenAsk` (DocsConsistencyTest checks PascalCase backticks)
+    s = re.sub(r"`Mika`", bname, s)
+    s = _rebrand_prose(s, cfg)
+    return s
+
+
+def _apply_readme_and_docs_cleanup(editor: Editor, cfg: dict) -> tuple[dict[str, str], dict[str, str]]:
+    """Purge upstream Mika media & translated READMEs, rebrand public docs/*.md, and snapshot live generated blocks."""
+    live_en_blocks = _extract_generated_blocks(ROOT / "README.md", cfg)
+    live_zh_blocks = (
+        _extract_generated_blocks(ROOT / "README.zh-CN.md", cfg)
+        or _extract_generated_blocks(ROOT / "docs/readme/README.zh-CN.md", cfg)
+    )
+
+    media_root = ROOT / "docs/media"
+    if media_root.is_dir():
+        for p in sorted(media_root.iterdir()):
+            if p.is_file() and p.name not in {"logo.svg", "logo.png", ".DS_Store"}:
+                editor.remove(str(p.relative_to(ROOT)))
+        readme_media = media_root / "readme"
+        if readme_media.is_dir():
+            for p in sorted(readme_media.rglob("*")):
+                if p.is_file():
+                    editor.remove(str(p.relative_to(ROOT)))
+            if not editor.verify:
+                _remove_empty_dirs(readme_media)
+
+    readme_dir = ROOT / "docs/readme"
+    if readme_dir.is_dir():
+        for p in sorted(readme_dir.rglob("*")):
+            if p.is_file():
+                editor.remove(str(p.relative_to(ROOT)))
+        if not editor.verify:
+            _remove_empty_dirs(readme_dir)
+
+    docs_root = ROOT / "docs"
+    if docs_root.is_dir():
+        for md_path in sorted(docs_root.glob("*.md")):
+            rel = str(md_path.relative_to(ROOT))
+            updated = _rebrand_public_doc(md_path.read_text(encoding="utf-8"), cfg)
+            editor.write(rel, updated)
+
+    return live_en_blocks, live_zh_blocks
+
+
+def _apply_overlays(
+    editor: Editor,
+    cfg: dict,
+    *,
+    live_en_blocks: dict[str, str] | None = None,
+    live_zh_blocks: dict[str, str] | None = None,
+) -> None:
+    """Sync standalone OpenAsk files from brand/overlays/** with dynamic version & README block substitution."""
+    overlays_root = ROOT / "brand/overlays"
+    version_name = str(cfg["android"]["version_name"])
     voice_release_url = (
         f"https://github.com/{cfg['links']['github_repo']}/releases/download/{cfg['links']['voice_models_tag']}/"
     )
-    for src in sorted(overlays_root.rglob("*")):
-        if not src.is_file() or src.name == ".DS_Store":
-            continue
-        rel = str(src.relative_to(overlays_root))
-        if rel == "app/src/main/assets/voice-models/tts_catalog.json":
-            raw = src.read_text(encoding="utf-8")
-            synced, count = re.subn(
-                r'("release"\s*:\s*)"[^"]+"',
-                rf'\g<1>"{voice_release_url}"',
-                raw,
-                count=1,
-            )
-            if count != 1:
-                raise RebrandError(f"brand/overlays/{rel}: missing \"release\" field anchor")
-            editor.write(rel, synced)
-        else:
-            editor.write_bytes(rel, src.read_bytes())
+
+    # Render README.md first so README.zh-CN.md receives the exact matching fingerprint.
+    rendered_en_readme: str | None = None
+    en_src = overlays_root / "README.md"
+    if en_src.is_file():
+        raw_en = en_src.read_text(encoding="utf-8").replace("{{OPENASK_VERSION}}", version_name)
+        rendered_en_readme = _splice_generated_blocks(raw_en, live_en_blocks or {})
+        editor.write("README.md", rendered_en_readme)
+
+    if overlays_root.is_dir():
+        for src in sorted(overlays_root.rglob("*")):
+            if not src.is_file() or src.name == ".DS_Store":
+                continue
+            rel = str(src.relative_to(overlays_root))
+            if rel == "README.md":
+                continue
+            if rel == "README.zh-CN.md":
+                raw_zh = src.read_text(encoding="utf-8").replace("{{OPENASK_VERSION}}", version_name)
+                if rendered_en_readme is not None:
+                    raw_zh = raw_zh.replace("{{README_FINGERPRINT}}", _readme_fingerprint(rendered_en_readme))
+                rendered_zh = _splice_generated_blocks(raw_zh, live_zh_blocks or {})
+                editor.write(rel, rendered_zh)
+            elif rel == "app/src/main/assets/voice-models/tts_catalog.json":
+                raw = src.read_text(encoding="utf-8")
+                synced, count = re.subn(
+                    r'("release"\s*:\s*)"[^"]+"',
+                    rf'\g<1>"{voice_release_url}"',
+                    raw,
+                    count=1,
+                )
+                if count != 1:
+                    raise RebrandError(f"brand/overlays/{rel}: missing \"release\" field anchor")
+                editor.write(rel, synced)
+            elif rel.startswith("docs/media/openask/") and rel.endswith(".svg"):
+                svg_text = src.read_text(encoding="utf-8").replace("{{OPENASK_VERSION}}", version_name)
+                editor.write(rel, svg_text)
+            else:
+                editor.write_bytes(rel, src.read_bytes())
+
+    # Dynamically generate dual-theme EN/ZH README CTA buttons from brand/openask.yaml
+    for rel, svg_text in readme_buttons.render_all(cfg).items():
+        editor.write(rel, svg_text)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1661,7 +1853,8 @@ def main(argv: list[str] | None = None) -> int:
     _apply_app_kotlin_and_sandbox(editor, cfg)
     _apply_core_resources_and_display(editor, cfg)
     _apply_repo_rules_and_app_tests(editor, cfg)
-    _apply_overlays(editor, cfg)
+    live_en_blocks, live_zh_blocks = _apply_readme_and_docs_cleanup(editor, cfg)
+    _apply_overlays(editor, cfg, live_en_blocks=live_en_blocks, live_zh_blocks=live_zh_blocks)
 
     if args.verify:
         if editor.changed:
