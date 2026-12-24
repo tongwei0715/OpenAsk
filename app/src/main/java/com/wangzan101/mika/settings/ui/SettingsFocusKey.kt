@@ -15,6 +15,13 @@ object SettingsFocusKey {
     const val SHIZUKU = "shizuku"
     const val WIRELESS = "wireless_debugging"
     const val SPLASH_SKIP = "splash_skip"
+    const val OPENASK_ALLOW_SMS_READ = "openask_allow_sms_read"
+    const val OPENASK_ALLOW_CLIPBOARD_READ = "openask_allow_clipboard_read"
+    // 自进化中枢
+    const val OPENASK_EVO_PACE = "openask_evo_pace"
+    const val OPENASK_EVO_PROMPT = "openask_evo_prompt"
+    const val OPENASK_EVO_REVIEW = "openask_evo_review"
+    const val OPENASK_EVO_PROMOTE = "openask_evo_promote"
     // 手机操作 › 熄屏和锁屏时
     const val LOCK_SCREEN_TASKS = "lock_screen_tasks"
     const val LOCK_SCREEN_CREDENTIAL = "lock_screen_credential"
@@ -66,6 +73,12 @@ object SettingsFocusKey {
         SHIZUKU,
         WIRELESS,
         SPLASH_SKIP,
+        OPENASK_ALLOW_SMS_READ,
+        OPENASK_ALLOW_CLIPBOARD_READ,
+        OPENASK_EVO_PACE,
+        OPENASK_EVO_PROMPT,
+        OPENASK_EVO_REVIEW,
+        OPENASK_EVO_PROMOTE,
         APPEARANCE,
         ACCENT_COLOR,
         BACKGROUND_SKIN,

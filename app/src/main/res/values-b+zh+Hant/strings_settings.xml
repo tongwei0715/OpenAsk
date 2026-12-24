@@ -2,7 +2,7 @@
 <resources>
     <string name="language_title">語言</string>
     <string name="language_prompt_title">語言偏好</string>
-    <string name="language_prompt_hint">選擇 Mika 進行思考、執行步驟旁白與回覆的語言。</string>
+    <string name="language_prompt_hint">選擇 OpenAsk 進行思考、執行步驟旁白與回覆的語言。</string>
     <string name="language_search_hint">搜尋語言</string>
     <string name="language_prompt_confirm">確定</string>
     <string name="language_prompt_dismiss">暫不設定</string>
@@ -14,7 +14,7 @@
     <string name="settings_advanced">進階</string>
     <string name="settings_sandbox">執行環境</string>
     <string name="settings_developer">開發人員選項</string>
-    <string name="settings_about">關於 Mika</string>
+    <string name="settings_about">關於 OpenAsk</string>
     <string name="pill_unsupported">不支援</string>
     <string name="pill_available">可用</string>
     <string name="pill_needs_attention">需要處理</string>
@@ -39,13 +39,13 @@
     <string name="settings_pace_follow_global">跟隨全域</string>
     <string name="settings_pace_follow_global_now">跟隨全域（%1$s）</string>
     <string name="capsule_settings_title">浮動膠囊</string>
-    <string name="capsule_settings_background">有的手機會關掉背景的 App；膠囊不見了的話，請在系統設定裡允許 Mika 在背景執行、自動啟動。</string>
+    <string name="capsule_settings_background">有的手機會關掉背景的 App；膠囊不見了的話，請在系統設定裡允許 OpenAsk 在背景執行、自動啟動。</string>
     <string name="capsule_mode_off">關閉</string>
     <string name="capsule_mode_tasks">有任務時顯示</string>
     <string name="capsule_mode_always">一直顯示</string>
     <string name="capsule_mode_off_detail">只用通知</string>
     <string name="capsule_mode_tasks_detail">有任務在跑或等你時出現，做完幾秒後消失</string>
-    <string name="capsule_mode_always_detail">沒有任務時也留一顆 Mika 圖示</string>
+    <string name="capsule_mode_always_detail">沒有任務時也留一顆 OpenAsk 圖示</string>
     <string name="capsule_idle_opacity">靜置不透明度</string>
     <string name="capsule_card_size">卡片大小</string>
     <string name="capsule_card_size_small">小</string>
@@ -55,11 +55,11 @@
     <string name="loading">正在讀取</string>
     <string name="clear">清除</string>
     <string name="net_proxy">網路代理</string>
-    <string name="net_proxy_hint">Mika 呼叫模型（對話、模型清單、帳號登入）、在 App 裡下載更新、內建瀏覽器，以及「執行環境」裡的指令（那裡允許連網時）都走這個代理。這台手機和區域網路裡的位址（localhost、192.168.x.x、10.x.x.x、以 .local 結尾的名稱）一律直連，本機模型照常能用。可以帶「使用者:密碼@」，加密保存在這台手機上。留空表示直連。</string>
+    <string name="net_proxy_hint">OpenAsk 呼叫模型（對話、模型清單、帳號登入）、在 App 裡下載更新、內建瀏覽器，以及「執行環境」裡的指令（那裡允許連網時）都走這個代理。這台手機和區域網路裡的位址（localhost、192.168.x.x、10.x.x.x、以 .local 結尾的名稱）一律直連，本機模型照常能用。可以帶「使用者:密碼@」，加密保存在這台手機上。留空表示直連。</string>
     <string name="net_proxy_summary">模型請求、更新、內建瀏覽器和檔案環境的命令走這個代理</string>
     <string name="details">詳情</string>
     <string name="net_proxy_invalid">寫成 http://主機:連接埠 的樣子（也可以是 socks5、socks5h、https），主機前面可以帶「使用者:密碼@」。</string>
-    <string name="net_proxy_container_only">https:// 代理只給「執行環境」裡的指令用，Mika 自己的連線照舊直連。想全部走代理，請用 http:// 或 socks5://。</string>
+    <string name="net_proxy_container_only">https:// 代理只給「執行環境」裡的指令用，OpenAsk 自己的連線照舊直連。想全部走代理，請用 http:// 或 socks5://。</string>
     <string name="net_proxy_browser_unsupported">這台手機的 WebView 不支援單獨設定代理，內建瀏覽器直連。</string>
     <string name="net_proxy_browser_socks_auth">內建瀏覽器用不了需要帳號密碼的 SOCKS 代理，它直連。</string>
     <string name="net_proxy_unreachable">連不上網路代理，或代理沒有轉送這個請求。請檢查代理是否開著、設定 › 進階 › 網路代理 裡的位址是否正確。</string>
@@ -106,7 +106,7 @@
     <string name="skin_accent_follow">強調色跟隨圖片</string>
     <string name="skin_accent_follow_sub">用圖上的主色代替上面選的強調色；圖上沒有明顯顏色時照舊</string>
     <string name="mcp_servers_title">MCP 伺服器</string>
-    <string name="mcp_servers_empty_sub">新增外部 MCP 伺服器，把它的工具交給 Mika。</string>
+    <string name="mcp_servers_empty_sub">新增外部 MCP 伺服器，把它的工具交給 OpenAsk。</string>
     <string name="mcp_servers_name">名稱</string>
     <string name="mcp_servers_url">伺服器位址</string>
     <string name="mcp_servers_token">存取權杖（選填）</string>
@@ -127,8 +127,8 @@
     <string name="mcp_servers_signing_in">等待瀏覽器登入…</string>
     <string name="mcp_servers_sign_in_ok">登入成功。用「儲存並測試」檢查工具。</string>
     <string name="mcp_servers_sign_in_failed">登入失敗：%1$s</string>
-    <string name="mcp_oauth_page_ok">登入成功，可以回到 Mika 了。</string>
-    <string name="mcp_oauth_page_failed">登入失敗，請回到 Mika 重試。</string>
+    <string name="mcp_oauth_page_ok">登入成功，可以回到 OpenAsk 了。</string>
+    <string name="mcp_oauth_page_failed">登入失敗，請回到 OpenAsk 重試。</string>
     <string name="mcp_servers_run_failed">MCP 伺服器連線失敗：%1$s</string>
     <string name="mcp_servers_status_ok">可用 · %1$d 個工具</string>
     <string name="mcp_servers_status_fail">連線失敗：%1$s</string>
@@ -164,7 +164,7 @@
     <string name="mcp_connect_view_tools">查看工具</string>
     <string name="mcp_connect_data_note">你的請求與資料會傳送到該服務。</string>
     <string name="mcp_connect_package_title">需要下載</string>
-    <string name="mcp_connect_package_body">要使用此伺服器，Mika 會在裝置上下載並快取該套件：\n%1$s %2$s\n來源：%3$s</string>
+    <string name="mcp_connect_package_body">要使用此伺服器，OpenAsk 會在裝置上下載並快取該套件：\n%1$s %2$s\n來源：%3$s</string>
     <string name="mcp_connect_package_confirm">下載並連接</string>
     <string name="mcp_connect_help">取得 API 金鑰</string>
     <string name="mcp_connect_official">官方文件</string>
@@ -178,7 +178,7 @@
     <string name="mcp_clear_token_title">清空已儲存的存取權杖？</string>
     <string name="mcp_clear_token_body">會從本機移除此伺服器已儲存的存取權杖。之後的請求將不帶權杖連線。</string>
     <string name="mcp_manage_edit">編輯詳細資料</string>
-    <string name="mcp_manage_delete_note">刪除會從 Mika 移除該伺服器及其儲存的憑證，但不會撤銷你在該服務官網授予的存取權限。</string>
+    <string name="mcp_manage_delete_note">刪除會從 OpenAsk 移除該伺服器及其儲存的憑證，但不會撤銷你在該服務官網授予的存取權限。</string>
     <string name="mcp_custom_headers">請求標頭</string>
     <string name="mcp_custom_header_name">請求標頭名稱</string>
     <string name="mcp_custom_header_value">請求標頭值</string>
@@ -198,6 +198,23 @@
     <string name="settings_search_empty">沒有符合的設定項目</string>
     <string name="settings_splash_skip">自動跳過開屏廣告</string>
     <string name="settings_splash_skip_sub">你自己開 App 時替你點「跳過」</string>
+    <string name="openask_sensitive_data_group">敏感資料存取</string>
+    <string name="openask_allow_sms_read">允許讀取簡訊與驗證碼</string>
+    <string name="openask_allow_sms_read_sub">預設關閉；僅在你明確需要 OpenAsk 讀取簡訊內容或驗證碼時開啟</string>
+    <string name="openask_allow_clipboard_read">允許讀取剪貼簿</string>
+    <string name="openask_allow_clipboard_read_sub">預設關閉；僅在你明確需要 OpenAsk 讀取剪貼簿內容時開啟</string>
+    <string name="openask_evolution_title">自進化中樞</string>
+    <string name="openask_evolution_sub">閉環調優、經驗帳本審計與 Pro 診斷</string>
+    <string name="openask_evolution_auto_pace">自動調節應用操作節奏</string>
+    <string name="openask_evolution_auto_pace_sub">同一應用連續失敗或卡頓後自動放慢互動節奏，所有調整可一鍵撤銷</string>
+    <string name="openask_evolution_prompt_guard">自癒式提示詞防錯微調</string>
+    <string name="openask_evolution_prompt_guard_sub">僅在同一失敗模式連續出現 ≥ 2 次時注入緊湊避坑提醒，正常請求 100% 保持提示詞前綴快取命中</string>
+    <string name="openask_evolution_adaptive_review">高風險任務自適應終審</string>
+    <string name="openask_evolution_adaptive_review_sub">僅對近期出現過未核實或偏差的應用自動開啟結果核對，日常低風險任務維持零額外耗時</string>
+    <string name="openask_evolution_auto_promote">自動沉澱高頻快捷任務</string>
+    <string name="openask_evolution_auto_promote_sub">同一操作路線穩定成功 ≥ 3 次後自動置為首頁快捷啟動膠囊，並可一鍵取消釘選</string>
+    <string name="openask_evolution_summary_workflows">%1$d 條快捷流程</string>
+    <string name="openask_evolution_summary_guards">%1$d 條護欄 · %2$d 條流程</string>
     <plurals name="settings_memory_count">
         <item quantity="other">%1$d 條</item>
     </plurals>
@@ -208,7 +225,7 @@
     <string name="mcp_servers_added">已新增 · %1$d</string>
     <string name="mcp_catalog_section">服務目錄 · %1$d</string>
     <string name="mcp_catalog_added">已新增</string>
-    <string name="settings_sandbox_sub">Mika 處理檔案、執行腳本的地方</string>
+    <string name="settings_sandbox_sub">OpenAsk 處理檔案、執行腳本的地方</string>
     <string name="settings_sandbox_aliases">沙盒 計算環境 檔案與計算環境</string>
     <string name="provider_custom_headers">自訂請求標頭</string>
     <string name="provider_custom_headers_hint">在值中輸入 {{apiKey}}，傳送時會替換為這次請求使用的 API Key。</string>

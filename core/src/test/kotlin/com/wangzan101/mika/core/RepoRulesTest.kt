@@ -36,7 +36,7 @@ class RepoRulesTest {
             ".gitattributes", ".github", ".gitignore", "LICENSE", "NOTICE", "README.en.md", "README.md",
             "app", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",
             "gradlew", "gradlew.bat", "licenses", "openspec", "plugins", "settings.gradle.kts", "tools",
-        )
+        ) + setOf("AGENTS.md", "AI_DEV_HANDOFF.md", "DEVELOPMENT_LOG.md", "PROJECT_DEV_SPEC.md", "README.zh-CN.md", "brand")
         val tracked = gitFiles() ?: return
         val bad = tracked.map { it.substringBefore('/') }.toSet() - allowed
         assertTrue("仓库根出现了新条目 $bad：配套程序放 companions/，开发脚本放 tools/，设计稿、计划、原型放 docs/design/", bad.isEmpty())

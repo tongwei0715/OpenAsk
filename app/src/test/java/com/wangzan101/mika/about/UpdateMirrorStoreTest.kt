@@ -24,6 +24,7 @@ class UpdateMirrorStoreTest {
     @Test fun missingFileIsSeededWithPresetsOnce() {
         val store = loaded(store())
         assertEquals(UpdateMirrors.PRESETS.map { it.prefix }, store.mirrors.value.map { it.prefix })
+        assertEquals("https://edgeone.gh-proxy.org/", store.mirrors.value.first().prefix)
         assertTrue(store.enabled.value) // 镜像下载默认打开
         assertTrue(file().isFile)
 
@@ -80,7 +81,7 @@ class UpdateMirrorStoreTest {
         assertNull(store.update(first.id, "Renamed", "https://changed.example.test/"))
         assertEquals("Renamed", store.mirrors.value[1].name)
         assertEquals("https://changed.example.test/", store.mirrors.value[1].prefix)
-        assertEquals(UpdateMirrorError.Duplicate, store.update(first.id, "x", "https://gh-proxy.com/"))
+        assertEquals(UpdateMirrorError.Duplicate, store.update(first.id, "x", "https://edgeone.gh-proxy.org/"))
 
         val reordered = store.mirrors.value.map { it.id }.reversed()
         assertNull(store.reorder(reordered))

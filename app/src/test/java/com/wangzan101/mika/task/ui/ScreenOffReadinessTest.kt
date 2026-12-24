@@ -14,30 +14,32 @@ class ScreenOffReadinessTest {
 
     @Test
     fun theSwitchIsOnByDefault() {
-        assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(kind = CredentialKind.Pin), deviceSecure = true))
+        // OpenAsk D20: 亮屏解锁默认关闭，开启后且已有凭据时为 Ready。
+        assertEquals(PlanUnlockReadiness.Off, unlockReadiness(DeviceAccessConfig(kind = CredentialKind.Pin), deviceSecure = true))
+        assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(enabled = true, kind = CredentialKind.Pin), deviceSecure = true))
     }
 
     @Test
     fun secureLockWithoutASavedCredentialNeedsSetupButASwipeLockDoesNot() {
-        assertEquals(PlanUnlockReadiness.NeedsCredential, unlockReadiness(DeviceAccessConfig(), deviceSecure = true))
-        assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(), deviceSecure = false))
+        assertEquals(PlanUnlockReadiness.NeedsCredential, unlockReadiness(DeviceAccessConfig(enabled = true), deviceSecure = true))
+        assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(enabled = true), deviceSecure = false))
     }
 
     @Test
     fun secureLockWithoutCredentialUnlockSupportIsUnsupportedWhateverTheSwitch() {
         val pin = CredentialKind.Pin
         assertEquals(PlanUnlockReadiness.Unsupported,
-            unlockReadiness(DeviceAccessConfig(kind = pin), deviceSecure = true, credentialUnlock = false))
+            unlockReadiness(DeviceAccessConfig(enabled = true, kind = pin), deviceSecure = true, credentialUnlock = false))
         assertEquals(PlanUnlockReadiness.Unsupported, unlockReadiness(DeviceAccessConfig(enabled = false), deviceSecure = true, credentialUnlock = false))
         // 滑动解锁、没设锁屏的不用输凭据,照常
-        assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(), deviceSecure = false, credentialUnlock = false))
+        assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(enabled = true), deviceSecure = false, credentialUnlock = false))
     }
 
     @Test
     fun scheduledTasksLookAtTheLocalLatchOnly() {
         val pin = CredentialKind.Pin
-        assertEquals(PlanUnlockReadiness.Blocked, unlockReadiness(DeviceAccessConfig(kind = pin, localBlocked = true), deviceSecure = true))
-        assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(kind = pin, blocked = true), deviceSecure = true))
+        assertEquals(PlanUnlockReadiness.Blocked, unlockReadiness(DeviceAccessConfig(enabled = true, kind = pin, localBlocked = true), deviceSecure = true))
+        assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(enabled = true, kind = pin, blocked = true), deviceSecure = true))
     }
 
     @Test

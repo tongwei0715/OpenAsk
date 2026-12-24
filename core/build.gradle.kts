@@ -125,7 +125,7 @@ val repoTest by tasks.registering(Test::class) {
     // TaskSetTest 读仓库根目录的评测任务集
     inputs.dir(rootProject.file("eval")).withPropertyName("evalTasks")
     // DocsConsistencyTest、ReadmeTranslationsTest、UiPagesDocumentedTest 读仓库的文档(根目录 README.md,docs/readme/ 下各语言的译文在 docs 里),并对照 app 的源码和清单;文档或 app 源码变了要重跑
-    inputs.files(rootProject.file("README.md"), rootProject.file("tools/sandbox/README.md")).withPropertyName("docsFiles")
+    inputs.files(rootProject.file("README.md"), rootProject.file("README.zh-CN.md"), rootProject.file("tools/sandbox/README.md")).withPropertyName("docsFiles")
     inputs.dir(rootProject.file("docs")).withPropertyName("docsDir")
     inputs.dir(rootProject.file("app/src")).withPropertyName("appSources")
     // RepoRulesTest 还读 core 源码、app 的命名空间、第三方署名、配套程序与工具目录,以及受 git 管的文件清单

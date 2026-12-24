@@ -80,7 +80,7 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
     val seen = PromoSeen.all(context)
     val promos = ChatCopy.promos.mapIndexedNotNull { i, p ->
         val needs = when (p.kind) {
-            ChatCopy.ExampleKind.Follow -> "com.xingin.xhs".takeIf { zh }
+            ChatCopy.ExampleKind.Follow -> if (com.wangzan101.mika.about.MikaLinks.X.isBlank()) null else "com.xingin.xhs".takeIf { zh }
             ChatCopy.ExampleKind.GroupChat -> "com.tencent.mm"
             else -> null
         }
@@ -101,7 +101,7 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
 }
 
 /** Mika 自己(以及开发版、测试版)不算接示例的 App。 */
-private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("com.wangzan101.mika")
+private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("ai.openask.app")
 
 private fun promoIcon(kind: ChatCopy.ExampleKind): ImageVector = when (kind) {
     ChatCopy.ExampleKind.Web -> MikaIcons.Star

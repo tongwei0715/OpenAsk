@@ -680,15 +680,11 @@ private fun MikaRoot(
             nav.bringToTop(Route.Calls)
         }
     }
-    // 求 Star:升级(版本号变大)才弹;第一次全新安装不弹,只记下当前版本
+    // OpenAsk: 禁用上游升级后「求 Star」打扰弹窗（不弹出，仅静默记下当前版本）
     LaunchedEffect(Unit) {
         val state = StarPromptState(context)
         val current = BuildConfig.VERSION_CODE
-        val existing = store.roles.value.hasMain
-        if (StarPromptPolicy.shouldShow(state.starred(), state.lastVersion(), current, existing)) {
-            state.markShown(current)
-            starPrompt = true
-        } else if (!state.starred() && state.lastVersion() == 0) {
+        if (!state.starred() && state.lastVersion() < current) {
             state.markShown(current)
         }
     }
@@ -945,7 +941,10 @@ private fun MikaRoot(
             com.wangzan101.mika.settings.ui.models.VendorDirectoryRequest.pending.value = ask
             nav.push(Route.Models)
         })
-        Route.VoicePacks -> com.wangzan101.mika.voice.ui.VoicePacksScreen(onBack = back)
+        Route.VoicePacks -> com.wangzan101.mika.voice.ui.VoicePacksScreen(
+            onBack = back,
+            filter = { !com.wangzan101.mika.voice.ondevice.OnDeviceCatalog.isTtsFamily(it.family) },
+        )
         Route.Skydive -> com.wangzan101.mika.skydive.ui.SkydiveScreen(
             onBack = { nav.leave(Route.Skydive) },
             phoneHelper = status.builtinShell,

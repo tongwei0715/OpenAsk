@@ -12,7 +12,9 @@ import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -48,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -56,6 +61,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.MikaApp
@@ -79,7 +86,7 @@ import com.wangzan101.mika.ui.theme.MikaMotion
 import com.wangzan101.mika.ui.theme.MikaSize
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.WordmarkWeight
+import com.wangzan101.mika.ui.theme.OpenAskBrand
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.VoiceSource
 import kotlinx.coroutines.Job
@@ -489,79 +496,138 @@ fun ChatScreen(
             }
         }
 
-        // 状态栏和顶栏后面从页面底色淡出到透明:往上滚的内容不和时间、电量叠在一起
-        val topFade = MikaTheme.colors.bg.let { bg -> remember(bg) { Brush.verticalGradient(0f to bg, 0.4f to bg, 1f to bg.copy(alpha = 0f)) } }
+        // 状态栏与扁平通栏顶栏：遵循 OpenAsk Material 3 视觉语言，去除了三块悬浮玻璃胶囊
+        val topFade = MikaTheme.colors.bg.let { bg -> remember(bg) { Brush.verticalGradient(0f to bg, 0.78f to bg, 1f to bg.copy(alpha = 0f)) } }
         Column(Modifier.behindMenu(menuOpen) { lift.value }.background(topFade).onSizeChanged { topHeight = it.height }) {
-            // 悬浮玻璃三块:左组(菜单、新对话) / 标题 / 右组(通话、更多),不铺一整条
-            Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
-                // 标题按整行居中,不跟着两边挤
-                Box(
-                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+            Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(MikaSize.TopBar)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // 左右各一块玻璃,组里几个图标共用这一块底:左边菜单 + 新对话,右边通话 + 更多
-                    GlassSurface(haze = haze, modifier = Modifier.align(Alignment.CenterStart), shape = TopBarShape) {
-                        Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            // 别的对话里还有任务在跑(并行时):菜单右上角一个小圆点,侧栏「进行中」里能切过去
-                            if (!adaptive.hasNavigation || screenDocked) {
-                                TopBarIcon(MikaIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
-                            }
-                            TopBarIcon(MikaIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
-                        }
+                    if (!adaptive.hasNavigation || screenDocked) {
+                        TopBarIcon(MikaIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
                     }
-                    GlassSurface(haze = haze, modifier = Modifier.align(Alignment.Center), shape = TopBarShape) {
-                        Row(Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
-                            .testTag("chat-usage-title").height(MikaSize.IconButton + 4.dp).padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(ChatCopy.APP_TITLE, style = MikaType.Title.copy(fontWeight = WordmarkWeight), color = c.ink, maxLines = 1)
-                        }
-                    }
-                    GlassSurface(haze = haze, modifier = Modifier.align(Alignment.CenterEnd), shape = TopBarShape) {
-                        Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            // 语音通话是整段对话的事,入口放顶栏,不挤在输入框里
-                            if (onVoiceCall != null) {
-                                TopBarIcon(MikaIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
+                    val activeModelLabel = (ui.mainModel.label ?: ui.mainModel.globalLabel)?.takeIf { it.isNotBlank() }
+                    val hasModel = ui.mainModel.available && activeModelLabel != null
+                    val pillText = if (hasModel) activeModelLabel!! else stringResource(R.string.model_setup_title)
+                    val pillClickLabel = stringResource(if (hasModel) R.string.chat_model_switch else R.string.model_setup_title)
+                    val usageInteraction = remember { MutableInteractionSource() }
+                    val usageClickLabel = stringResource(R.string.chat_usage_title)
+                    // 顶栏已去除 Logo 与字标：左侧自适应模型切换/配置胶囊，右侧自然留白兼作 Token 用量热区（不与窄屏模型名抢宽，且补齐无障碍语义）
+                    Layout(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(MikaSize.TopBar)
+                            .padding(start = 4.dp, end = 4.dp),
+                        content = {
+                            val pillOverride = hasModel && ui.mainModel.override != null && !ui.mainModel.fallback
+                            Row(
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(OpenAskBrand.tonalCardBg(c.isDark))
+                                    .border(0.5.dp, if (pillOverride) c.accent.copy(alpha = 0.45f) else c.edge, CircleShape)
+                                    .clickable(role = Role.Button, onClickLabel = pillClickLabel) {
+                                        if (hasModel) showMainModel = true else openSettings()
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                                    .testTag(if (hasModel) "chat-topbar-model" else "chat-topbar-model-setup"),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Text(
+                                    pillText,
+                                    Modifier.weight(1f, fill = false),
+                                    style = MikaType.Hint,
+                                    color = when {
+                                        !hasModel -> c.accent
+                                        ui.mainModel.fallback -> c.warn
+                                        pillOverride -> c.accent
+                                        else -> c.ink2
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Icon(MikaIcons.Chevron, null, Modifier.size(11.dp).rotate(90f), tint = if (!hasModel || pillOverride) c.accent else c.ink3)
                             }
-                            ChatMoreMenu(
-                                haze,
-                                onRecords = { showRecords = true },
-                                onTasks = { showTasks = true },
-                                onAutoRead = { showAutoRead = true },
-                                onCallSettings = openCallSettings,
-                                onSkydive = onSkydive,
-                                onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
-                                bare = true,
+                            Box(
+                                Modifier
+                                    .semantics { contentDescription = usageClickLabel }
+                                    .clickable(interactionSource = usageInteraction, indication = null, role = Role.Button, onClickLabel = usageClickLabel) { showUsage = true }
+                                    .testTag("chat-usage-title"),
                             )
+                        },
+                    ) { measurables, constraints ->
+                        val minUsagePx = 16.dp.roundToPx().coerceAtMost(constraints.maxWidth)
+                        val gapPx = 4.dp.roundToPx()
+                        val pillMaxW = (constraints.maxWidth - minUsagePx - gapPx).coerceAtLeast(0)
+                        val pill = measurables[0].measure(constraints.copy(minWidth = 0, maxWidth = pillMaxW, minHeight = 0))
+                        val usageW = (constraints.maxWidth - pill.width - gapPx).coerceAtLeast(minUsagePx)
+                        val usage = measurables[1].measure(
+                            constraints.copy(minWidth = usageW, maxWidth = usageW, minHeight = constraints.maxHeight, maxHeight = constraints.maxHeight),
+                        )
+                        layout(constraints.maxWidth, constraints.maxHeight) {
+                            pill.placeRelative(0, (constraints.maxHeight - pill.height) / 2)
+                            usage.placeRelative((pill.width + gapPx).coerceAtMost(constraints.maxWidth - usage.width), 0)
                         }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TopBarIcon(MikaIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
+                        if (onVoiceCall != null) {
+                            TopBarIcon(MikaIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
+                        }
+                        ChatMoreMenu(
+                            haze,
+                            onRecords = { showRecords = true },
+                            onTasks = { showTasks = true },
+                            onAutoRead = { showAutoRead = true },
+                            onCallSettings = openCallSettings,
+                            onSkydive = onSkydive,
+                            onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
+                            bare = true,
+                        )
                     }
                 }
                 if (currentProject != null) {
                     Row(
-                        Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                        Modifier.fillMaxWidth().padding(bottom = 6.dp),
                         horizontalArrangement = Arrangement.Center,
                     ) {
-                        GlassSurface(haze = haze, modifier = Modifier.testTag("chat-project-pill")) {
-                            Row(
-                                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Icon(MikaIcons.Folder, stringResource(R.string.chat_project_shared), Modifier.size(12.dp), tint = c.ink2)
-                                Text(currentProject.name, style = MikaType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
+                        Row(
+                            Modifier
+                                .clip(CircleShape)
+                                .background(OpenAskBrand.tonalCardBg(c.isDark))
+                                .border(0.5.dp, c.edge, CircleShape)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                                .testTag("chat-project-pill"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(MikaIcons.Folder, stringResource(R.string.chat_project_shared), Modifier.size(12.dp), tint = c.ink2)
+                            Text(currentProject.name, style = MikaType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
             }
             if (reading) {
-                GlassSurface(haze = haze, modifier = Modifier.align(Alignment.CenterHorizontally), shape = TopBarShape) {
-                    Row(
-                        Modifier.clip(TopBarShape).clickable(role = Role.Button, onClick = vm::stopSpeaking)
-                            .testTag("chat-stop-reading").height(MikaSize.IconButton).padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(MikaIcons.Stop, null, Modifier.size(16.dp), tint = c.accent)
-                        Text(stringResource(R.string.chat_stop_reading), style = MikaType.BodyStrong, color = c.accent)
-                    }
+                Row(
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(bottom = 6.dp)
+                        .clip(CircleShape)
+                        .background(OpenAskBrand.tonalCardBg(c.isDark))
+                        .border(0.5.dp, c.accent.copy(alpha = 0.45f), CircleShape)
+                        .clickable(role = Role.Button, onClick = vm::stopSpeaking)
+                        .testTag("chat-stop-reading")
+                        .height(MikaSize.IconButton)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(MikaIcons.Stop, null, Modifier.size(16.dp), tint = c.accent)
+                    Text(stringResource(R.string.chat_stop_reading), style = MikaType.BodyStrong, color = c.accent)
                 }
             }
         }

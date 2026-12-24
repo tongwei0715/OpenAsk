@@ -19,8 +19,12 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.net.ssl.SSLException
 
-internal fun adbPairingName(applicationId: String, model: String): String {
-    val suffix = applicationId.substringAfter("com.wangzan101.mika.", "")
+internal fun adbPairingName(
+    applicationId: String,
+    model: String,
+    baseApplicationId: String = BuildConfig.APPLICATION_ID.removeSuffix(".dev").removeSuffix(".logs"),
+): String {
+    val suffix = applicationId.substringAfter("$baseApplicationId.", "")
     return if (suffix.isEmpty()) "mika@$model" else "mika-$suffix@$model"
 }
 

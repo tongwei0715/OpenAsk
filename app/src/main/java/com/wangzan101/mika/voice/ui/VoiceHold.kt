@@ -535,7 +535,7 @@ internal fun VoiceBarCover(vh: VoiceHold, state: HoldToTalk.State, reduceMotion:
         else -> stringResource(R.string.voice_release_convert)
     }
     Row(
-        modifier.clip(CircleShape).background(aimTone(s, c.accent)).testTag("voice-bar"),
+        modifier.clip(MikaShapes.Composer).background(aimTone(s, c.accent)).testTag("voice-bar"),
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {

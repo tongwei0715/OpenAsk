@@ -48,6 +48,7 @@ import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.MikaCard
+import com.wangzan101.mika.ui.components.OpenAskAnswerHeader
 import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
@@ -149,7 +150,8 @@ internal fun TurnReply(
     if (text.isNullOrBlank()) return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    Box(Modifier.padding(bottom = ReplyGap)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = ReplyGap)) {
+        OpenAskAnswerHeader()
         AnswerArea(key, text, Modifier.answerSurface()) {
             Column {
                 (status as? ExchangeStatus.Done)?.unverifiedLine?.let { line ->

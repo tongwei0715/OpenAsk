@@ -700,7 +700,7 @@ private fun VoiceCatalogSheet(
             if (form.ttsOn) {
                 ProtocolBlock(
                     stringResource(R.string.voice_catalog_tts_protocol),
-                    TtsProtocol.entries.map { it to ttsProtocolLabel(it) },
+                    TtsProtocol.entries.filter { it != TtsProtocol.OnDevice }.map { it to ttsProtocolLabel(it) },
                     form.ttsProtocol.name,
                     { name -> form.ttsProtocol = TtsProtocol.valueOf(name) },
                     "voice-catalog-tts-protocol",

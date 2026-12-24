@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">OpenAsk Architecture — 3 On-Device Laws</title>
+  <desc id="arch-desc">Three-column Swiss monograph blueprint: 01 Dual-Display Isolation, 02 Five-Route Dispatch, and 03 Sensitive-Step Gate with zero OpenAsk cloud relay.</desc>
+
+  <!-- Outer frame -->
+  <rect width="1200" height="420" rx="16" fill="#05070B" />
+  <rect x="16" y="16" width="1168" height="388" rx="12" fill="#0F141D" stroke="#232C3B" stroke-width="1" />
+
+  <!-- Header -->
+  <g transform="translate(48 48)">
+    <text x="0" y="0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="700" letter-spacing="0.8" fill="#5B8CFF">MECHANISM &amp; PRIVACY BLUEPRINT</text>
+    <text x="0" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" fill="#B8C4D4">Everything runs on your Android phone — direct to your chosen model provider.</text>
+  </g>
+  <line x1="48" y1="88" x2="1152" y2="88" stroke="#232C3B" stroke-width="1" />
+
+  <!-- Column 01: Dual-Display Isolation -->
+  <g id="col-01">
+    <g fill="none" stroke="#6A788D" stroke-width="1.5" stroke-linecap="square">
+    <path d="M 48 113 V 104 H 57" />
+    <path d="M 391 104 H 400 V 113" />
+    <path d="M 48 257 V 266 H 57" />
+    <path d="M 391 266 H 400 V 257" />
+  </g>
+    <!-- Top plane: Main display -->
+    <rect x="72" y="122" width="304" height="54" rx="6" fill="#151C28" stroke="#374357" stroke-width="1.2" />
+    <circle cx="92" cy="149" r="5" fill="#57C794" />
+    <text x="104" y="155" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="600" fill="#F5F5F5">MAIN · FREE</text>
+
+    <!-- Isolation separator -->
+    <line x1="72" y1="186" x2="376" y2="186" stroke="#232C3B" stroke-width="1" stroke-dasharray="4 4" />
+
+    <!-- Bottom plane: Virtual display -->
+    <rect x="72" y="196" width="304" height="54" rx="6" fill="#142240" stroke="#5B8CFF" stroke-width="1.5" stroke-dasharray="6 4" />
+    <circle cx="92" cy="223" r="5" fill="#5B8CFF" />
+    <text x="104" y="229" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="17.5" font-weight="600" fill="#5B8CFF">VIRTUAL · 1080×2400</text>
+
+    <!-- Copy -->
+    <text x="48" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="600" fill="#5B8CFF">01 · DUAL DISPLAY</text>
+    <text x="48" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#F5F5F5">Dual-Display Isolation</text>
+    <text x="48" y="358" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#B8C4D4">Main screen stays untouched.</text>
+    <text x="48" y="384" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#B8C4D4">Apps run on a hidden display.</text>
+  </g>
+
+  <!-- Column 02: Five-Route Dispatch -->
+  <g id="col-02">
+    <g fill="none" stroke="#6A788D" stroke-width="1.5" stroke-linecap="square">
+    <path d="M 424 113 V 104 H 433" />
+    <path d="M 767 104 H 776 V 113" />
+    <path d="M 424 257 V 266 H 433" />
+    <path d="M 767 266 H 776 V 257" />
+  </g>
+    <!-- Origin dipole node -->
+    <circle cx="480" cy="185" r="26" fill="#142240" stroke="#5B8CFF" stroke-width="1.8" />
+    <circle cx="480" cy="185" r="8" fill="#5B8CFF" />
+    <!-- 5 branches -->
+    <line x1="506" y1="185" x2="582" y2="131" stroke="#5B8CFF" stroke-opacity="0.45" stroke-width="1.6" />
+    <rect x="586" y="120" width="166" height="22" rx="4" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+    <text x="598" y="137" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="600" fill="#F5F5F5">APPS</text>
+    <line x1="506" y1="185" x2="582" y2="158" stroke="#5B8CFF" stroke-opacity="0.45" stroke-width="1.6" />
+    <rect x="586" y="147" width="166" height="22" rx="4" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+    <text x="598" y="164" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="600" fill="#F5F5F5">WEB</text>
+    <line x1="506" y1="185" x2="582" y2="185" stroke="#5B8CFF" stroke-opacity="0.45" stroke-width="1.6" />
+    <rect x="586" y="174" width="166" height="22" rx="4" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+    <text x="598" y="191" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="600" fill="#F5F5F5">LINUX</text>
+    <line x1="506" y1="185" x2="582" y2="212" stroke="#5B8CFF" stroke-opacity="0.45" stroke-width="1.6" />
+    <rect x="586" y="201" width="166" height="22" rx="4" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+    <text x="598" y="218" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="600" fill="#F5F5F5">CALLS</text>
+    <line x1="506" y1="185" x2="582" y2="239" stroke="#5B8CFF" stroke-opacity="0.45" stroke-width="1.6" />
+    <rect x="586" y="228" width="166" height="22" rx="4" fill="#151C28" stroke="#232C3B" stroke-width="1" />
+    <text x="598" y="245" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="600" fill="#F5F5F5">FILES</text>
+
+    <!-- Copy -->
+    <text x="424" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="600" fill="#5B8CFF">02 · FIVE-LANE ROUTER</text>
+    <text x="424" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#F5F5F5">Five-Route Dispatch</text>
+    <text x="424" y="358" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#B8C4D4">One sentence picks the lane.</text>
+    <text x="424" y="384" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#B8C4D4">No per-app plugins needed.</text>
+  </g>
+
+  <!-- Column 03: Sensitive-Step Gate -->
+  <g id="col-03">
+    <g fill="none" stroke="#6A788D" stroke-width="1.5" stroke-linecap="square">
+    <path d="M 800 113 V 104 H 809" />
+    <path d="M 1143 104 H 1152 V 113" />
+    <path d="M 800 257 V 266 H 809" />
+    <path d="M 1143 266 H 1152 V 257" />
+  </g>
+    <!-- Concentric Gold Confirmation Ring -->
+    <circle cx="884" cy="185" r="54" fill="none" stroke="#374357" stroke-width="1.2" />
+    <circle cx="884" cy="185" r="40" fill="#261E0F" stroke="#E9B44C" stroke-width="2" stroke-dasharray="6 4" />
+    <text x="884" y="191" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="17" font-weight="700" fill="#E9B44C">¥ · HOLD</text>
+
+    <!-- Local keystore / Zero relay badge on right -->
+    <rect x="954" y="138" width="180" height="40" rx="6" fill="#261E0F" stroke="#695124" stroke-width="1.2" />
+    <text x="1044" y="164" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#E9B44C">PAY · PASS</text>
+
+    <rect x="954" y="192" width="180" height="40" rx="6" fill="#102820" stroke="#28654C" stroke-width="1.2" />
+    <text x="1044" y="218" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#57C794">0 CLOUD RELAY</text>
+
+    <!-- Copy -->
+    <text x="800" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="600" fill="#E9B44C">03 · SAFETY &amp; PRIVACY</text>
+    <text x="800" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#F5F5F5">Sensitive-Step Gate</text>
+    <text x="800" y="358" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#B8C4D4">Pauses on pay, pass &amp; dial.</text>
+    <text x="800" y="384" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#B8C4D4">Zero OpenAsk cloud servers.</text>
+  </g>
+</svg>

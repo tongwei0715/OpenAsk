@@ -41,11 +41,11 @@ internal val FileMeta = MikaType.Hint
  * 引用和行内代码是比回答气泡深一级的浅色底。
  */
 internal fun chatMarkdownLook(c: com.wangzan101.mika.ui.theme.MikaColors): com.wangzan101.mika.ui.MarkdownLook {
-    val deeper = if (c.isDark) androidx.compose.ui.graphics.Color(0x14FFFFFF) else androidx.compose.ui.graphics.Color(0xFFE9EBEF)
+    val deeper = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF272C3A) else androidx.compose.ui.graphics.Color(0xFFE5E8EF)
     return com.wangzan101.mika.ui.MarkdownLook(
         gap = 14,
         flatHeadings = true,
-        bodyInk = if (c.isDark) androidx.compose.ui.graphics.Color(0xFFE2E2E6) else androidx.compose.ui.graphics.Color(0xFF2B2E34),
+        bodyInk = if (c.isDark) androidx.compose.ui.graphics.Color(0xFFDCE0E8) else androidx.compose.ui.graphics.Color(0xFF272B35),
         strongInk = c.ink,
         markerInk = c.ink3,
         quoteFill = deeper,

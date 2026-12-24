@@ -103,7 +103,7 @@ class VoicePackInstallerTest {
         upstream = "https://huggingface.co/o/r/resolve/$commitA/",
     )
 
-    private val release = "https://github.com/wangzan101/Mika/releases/download/voice-models-v1/"
+    private val release = "https://github.com/tongwei0715/OpenAsk/releases/download/voice-models-v1/"
     private fun catalog(e: VoicePackEntry = entry()) = VoicePackCatalog(release, listOf(e))
 
     private fun data(f: VoicePackFile) = when (f.name) {
@@ -115,7 +115,7 @@ class VoicePackInstallerTest {
     /** 每个文件的 Release 地址都回正确内容。 */
     private fun serveRelease(e: VoicePackEntry = entry()) {
         e.files.forEach { f ->
-            val path = "github.com/wangzan101/Mika/releases/download/voice-models-v1/${e.id}--${f.name}"
+            val path = "github.com/tongwei0715/OpenAsk/releases/download/voice-models-v1/${e.id}--${f.name}"
             routes[path] = { MockResponse().setBody(okio.Buffer().write(data(f))) }
         }
     }
@@ -179,8 +179,9 @@ class VoicePackInstallerTest {
         ))
         val i = installer(this)
         val rel = release + "pk--model.onnx"
+        val hfMirror = e.upstream.replace("https://huggingface.co/", "https://hf-mirror.com/") + "model.onnx"
         assertEquals(
-            listOf("https://m1.example.com/$rel", "https://m2.example.com/$rel", rel, e.upstream + "model.onnx"),
+            listOf("https://m1.example.com/$rel", "https://m2.example.com/$rel", rel, hfMirror, e.upstream + "model.onnx"),
             i.sources(e, e.files[0]),
         )
         // 许可文件的上游是它自己固定提交的原文地址
@@ -193,7 +194,8 @@ class VoicePackInstallerTest {
         val e = entry()
         mirrors = MirrorSettings(true, listOf(UpdateMirror("1", "Plain", "http://plain.example.com/")))
         val rel = release + "pk--model.onnx"
-        assertEquals(listOf(rel, e.upstream + "model.onnx"), installer(this).sources(e, e.files[0]))
+        val hfMirror = e.upstream.replace("https://huggingface.co/", "https://hf-mirror.com/") + "model.onnx"
+        assertEquals(listOf(rel, hfMirror, e.upstream + "model.onnx"), installer(this).sources(e, e.files[0]))
     }
 
     // ---- 下载前检查 ----
@@ -242,7 +244,7 @@ class VoicePackInstallerTest {
     @Test fun releaseFailureFallsBackToUpstream() = runTest {
         val e = entry()
         serveRelease(e)
-        routes.remove("github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--model.onnx")
+        routes.remove("github.com/tongwei0715/OpenAsk/releases/download/voice-models-v1/pk--model.onnx")
         routes["huggingface.co/o/r/resolve/$commitA/model.onnx"] = { MockResponse().setBody(okio.Buffer().write(modelData)) }
         val i = installer(this)
         i.download(e)
@@ -308,7 +310,7 @@ class VoicePackInstallerTest {
 
     private fun serveSlowModel(e: VoicePackEntry) {
         serveRelease(e)
-        routes["github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--model.onnx"] = {
+        routes["github.com/tongwei0715/OpenAsk/releases/download/voice-models-v1/pk--model.onnx"] = {
             MockResponse().setBody(okio.Buffer().write(modelData)).throttleBody(1, 1, TimeUnit.SECONDS)
         }
     }
@@ -447,7 +449,7 @@ class VoicePackInstallerTest {
         val e = entry(2)
         serveRelease(e)
         val stagingRoot = File(root, ".staging")
-        val last = "github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--LICENSE"
+        val last = "github.com/tongwei0715/OpenAsk/releases/download/voice-models-v1/pk--LICENSE"
         // 最后一个文件开始下时把 .staging 设成只读:文件照样写进 staging 自己的目录,但 staging 改名不出去
         routes[last] = {
             stagingRoot.setWritable(false)

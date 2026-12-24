@@ -1,10 +1,11 @@
 package com.wangzan101.mika.cap.phone.shell.adb
 
+import com.wangzan101.mika.BuildConfig
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AdbPairingNameTest {
-    private val appId = "com.wangzan101.mika"
+    private val appId = BuildConfig.APPLICATION_ID.removeSuffix(".dev").removeSuffix(".logs")
 
     @Test
     fun defaultPackageKeepsOriginalName() {
