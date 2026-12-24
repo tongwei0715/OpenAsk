@@ -4,6 +4,40 @@
 
 ---
 
+## 【2026-12-24】官网瑞士极简锚点适配（`sync_site.py`）+ GitHub README 双主题改版闭环 + `v0.1.72` 待同步收尾交接
+
+- **版本号**：`versionName = "0.1.71-oa.1"`（`versionCode = 74`，`applicationId = "ai.openask.app"`，`namespace = "com.wangzan101.mika"`）
+- **所属阶段**：`v0.1.71-oa.1` 发版后工程收尾（`sync_site.py` 瑞士极简官网锚点适配与独立只读复审 + 双主题 GitHub README/零残留 overlays 固化 + 上游 `v0.1.72` 同步前交接盘点）
+
+### ① 本轮做了哪些
+1. **`sync_site.py` 适配瑞士极简新版官网并上线 `openask.ai`（`6d8a965ca` / `openask-site@7c42b4d`）**：
+   - 针对 `openask-site` 瑞士极简版（`?v=20261222a`）DOM 重构，同步更新 [sync_site.py](tools/release/sync_site.py) 与 [test_sync_site.py](tools/release/test_sync_site.py)（含 [brand/overlays/tools/release/](brand/overlays/tools/release/) 镜像副本），切换至 `window.DEFAULT_RELEASE_DATA`、`#hero-spec-text`、`#release-ver-tag`、`#release-status-pill`、`#release-date`、`#archive-count`、`#dl-sha`、`[data-apk-primary]` 与三通道直链锚点。
+   - 经独立纯只读代码审查（0 P0 / 0 P1）并收口 HTML 同前缀属性正则边界（`(?=\s|$)` / `(?=\s|>)`）与单测直跑支持后推送 `openask/sync-v0.1.71`，完成 Cloudflare Pages 部署、CDN 清缓存、三通道 `HEAD 200` 校验及 Orca `item 66` 结单。
+2. **双主题 GitHub README 改版与零品牌残留 overlays 固化（`3d6b7e094` / `89ea7f47d`）**：
+   - 重做 [README.md](README.md)、[README.zh-CN.md](README.zh-CN.md)、[README.en.md](README.en.md) 及 `docs/media/openask/` 浅/深双主题矢量图与实机展示卡，同步写入 `brand/overlays/` 并更新 [apply_brand.py](tools/brand/apply_brand.py) / [check_residue.py](tools/brand/check_residue.py)，修复中文 Shields.io 徽章百分号编码以兼容 GitHub Camo。
+3. **换窗收尾盘点与日志归档**：核验双仓工作区干净、`apply_brand.py --verify`、`manage_patches.py --verify --base v0.1.71`、`check_residue.py` 与 `:core:repoTest` 全绿；将早期 `0.1.61-oa.1` 记录按 10 条上限归档至 [DEVELOPMENT_LOG_ARCHIVE.md](docs/openask/archive/DEVELOPMENT_LOG_ARCHIVE.md)。
+
+### ② 哪些没做好 / 踩坑经验总结
+1. **官网改版与发布脚本存在跨仓 DOM 锚点耦合**：`openask-site` 改版替换静态 ID 后，`sync_site.py` 按 Fail Loud 原则显式报错停机未写坏页面；后续官网重构若改动下载或版本锚点，必须同步回归 `test_sync_site.py`。
+2. **属性正则需锁定尾部边界**：HTML 属性匹配加上 `(?=\s|$)` / `(?=\s|>)` 可彻底防止 `download-hint`、`data-apk-primary-note` 等同前缀属性被误改。
+
+### ③ 新发现了哪些问题
+1. **上游已发布正式版 `v0.1.72`（待同步为 `0.1.72-oa.1` / `versionCode = 75`）**：`auto_sync_upstream.py status` 显示 `needs_sync = true`（上游新增按需朗读、Gemini Live 实时通话、自定义加密 HTTP 请求头、生图/视频模型列表直选、Skydive 无麦克风权限闪退修复等）。
+2. **6 小时自动跟版定时任务撞上 `consumer_fenced`**：Orca 定时任务 `OpenAsk 上游自动同步与官网发版`（`57336abc-212a-423a-8a4d-efc52419b7fd`）近 5 轮（`runs 18–22`）已检测到 `v0.1.72`，但因挂载在 `bot:stark` 工作区触发 `Orca 拒绝派工（consumer_fenced）` 熔断退出（未改动两仓，但每轮消耗约 10w–21w Codex Token）。
+3. `0.1.71-oa.1` 登记的 3 项非阻断客户端 P2（Skydive「新」角标同会话即时刷新、3 处上游 KDoc 默认值注释、`PrefixStabilityTest` 步数断言）及官网 `app.js` 极端断网兜底常量仍待顺手处理；主人真机验收尚未进行。
+
+### ④ 下一步的具体解决路径
+1. 新窗口按 [PROJECT_DEV_SPEC.md](PROJECT_DEV_SPEC.md) §3.4 将上游 `v0.1.72` 干净重放升级至 `0.1.72-oa.1`（`versionCode = 75`），核对 `ApprovalStore` 默认 `false` 与新增 README/媒体 overlays，顺手评估收口 3 项历史 P2，跑通 12 项门禁 + D23 独立纯只读代码审查清零后发布并更新 `openask.ai`。
+2. 将 Orca 定时任务 `57336abc-212a-423a-8a4d-efc52419b7fd` 改绑至独立 `mika` 工作区直跑，消除 `bot:stark` 二次派工 `consumer_fenced` 熔断与额度空耗。
+3. 主人完成真机覆盖安装与核心链路冒烟（Skydive、默认询问弹窗、按需朗读/Gemini Live、多段引用、离线 TTS）。
+
+### ⑤ 真机验收结果与版本号
+- **真机验收**：🟡 **尚未进行，待主人真机覆盖安装实测**；线上最新正式包保持 `v0.1.71-oa.1`（本轮仅合入发布脚本与文档/README 收尾提交，未触碰 APK 与 `v0.1.71-oa.1` 标签）。
+- **当前版本与产物**：`0.1.71-oa.1` / `versionCode = 74`；arm64 [OpenAsk-v0.1.71-oa.1-arm64.apk](app/build/outputs/apk/release/OpenAsk-v0.1.71-oa.1-arm64.apk)（`165,626,393` 字节，SHA-256 `9804367ce2f2cd5385054eae6fd20a68d603dff191b3603d4de9475ded5e5d05`），通用包 [OpenAsk-v0.1.71-oa.1.apk](app/build/outputs/apk/release/OpenAsk-v0.1.71-oa.1.apk)（`178,222,116` 字节，SHA-256 `43924f74abcfe45c47cdf85d4ad04990336ef5e625734a0990469adf66ee8041`）。
+- **回滚留底**：`v0.1.71-oa.1` 标签锁死在 `966c91305`；上一稳定版 `v0.1.68-oa.1` 留存于 `origin/openask/sync-v0.1.68`。
+
+---
+
 ## 【2026-12-22】上游 `v0.1.71` 干净重放 + 自主模式默认关闭安全收口 + Skydive 瓷白深海钴适配 + D23 独立审查 PASS，升级 `0.1.71-oa.1`
 
 - **版本号**：`versionName = "0.1.71-oa.1"`（`versionCode = 74`，`applicationId = "ai.openask.app"`，`namespace = "com.wangzan101.mika"`）
@@ -320,42 +354,3 @@
 ### ⑤ 真机验收结果与版本号
 - **真机验收**：🟡 待主人真机冒烟确认（本机 7 项品牌/保险箱门禁、`core`/`cli`/`app` 全量单测、Lint 与 `aapt2` 已全部通过；工作区无密钥文件，`core/src/main/kotlin/` 维持 51 份审计展示字面量 `92+/92-`；**未执行 `git push`**）。
 - **当前版本号**：`0.1.61-oa.2`（`versionCode = 67`，基于上游 `v0.1.61`，位于分支 `openask/sync-v0.1.61` 未提交工作区）。
-
----
-
-## 【2026-12-15】上游干净重放升级至 `v0.1.61`（52 提交全量合入 + 二开成果零丢失）
-
-- **版本号**：`versionName = "0.1.61-oa.1"`（`versionCode = 66`，`applicationId = "ai.openask.app"`，`namespace = "com.wangzan101.mika"`）
-- **所属阶段**：上游干净 tag 重放升级（`v0.1.59` → `v0.1.61`，分支 `openask/sync-v0.1.61`；`main` 保留 `e49897cae` `0.1.59-oa.5` 本地留底）
-
-### ① 本轮做了哪些
-1. **本地留底 + 干净 tag 重放（禁用 `git merge upstream/*`）**：
-   - 将已验证的 `0.1.59-oa.5` 在 `main` 本地留底提交（`e49897cae`，未 push），随后通过 [sync_upstream.sh](tools/brand/sync_upstream.sh) 从上游正式 tag `v0.1.61` 切出干净同步分支 `openask/sync-v0.1.61` 并完整恢复 OpenAsk 三层保险箱；
-   - 顺手修正 [sync_upstream.sh](tools/brand/sync_upstream.sh) 步骤顺序：先跑 `apply_brand.py` 生成图标再跑 `build_icons.py --self-test`。
-2. **Layer-1 品牌脚本与配置适配 `v0.1.61`**：
-   - [brand/openask.yaml](brand/openask.yaml) 升级为 `version_name: "0.1.61-oa.1"`、`version_code: 66`（高于 `0.1.59-oa.5` 的 65，保证真机无损覆盖安装）；
-   - [tools/brand/apply_brand.py](tools/brand/apply_brand.py) 清理 5 处上游已删除/改写锚点（`TriggerRuntime.kt`、`HelperHub.kt`、`PauseFlag.kt`、`LocalMiniAppPort.kt`、`MemoryViewModelTest.kt`/`AppKnowledgeWiringTest.kt`、`SedimentationWiringTest.kt`），并补齐 `v0.1.61` 唯一 1 处新增品牌链接锚点（`McpScreen.kt` `DOCS_BASE`）；
-   - 7 份独立品牌组件（[brand/overlays/](brand/overlays/)）**零冲突**全量同步。
-3. **Layer-2 UI 补丁零丢失合并与重新导出**：
-   - 28 份 UI 补丁文件中 22 份零冲突直接应用，仅 6 份局部上下文漂移文件（`ChatDrawer.kt`、`ChatScreen.kt`、`DrawerGlass.kt`、`DrawerBars.kt`、`LanguageScreen.kt`、`SettingsScreen.kt`、`Icons.kt`）完成精确合并，100% 保留双声共鸣波对话动效、去标极简顶栏、全 App 零四芒星、M3 四屏改版与上游 `v0.1.60–v0.1.61` 全部新能力（统一服务商目录、首次上手「稍后再说」、一屏一件事手机操作引导、不限字数流式朗读）；
-   - 通过 `./gradlew :core:test -PupdateSnapshots` 刷新核心提示词与金样快照，重新导出 [01-openask-gemini-ui.patch](brand/patches/01-openask-gemini-ui.patch)（28 份 `app/` 文件）与 [02-core-test-goldens.patch](brand/patches/02-core-test-goldens.patch)（43 份核心测试快照）。
-4. **全量门禁、分端单测与真机包验证**：
-   - 6 项门禁全绿：`build_icons --self-test`/`--verify`、`apply_brand --verify`（zero diff）、`manage_patches --verify --base v0.1.61`（0 unaccounted diffs）、`check_residue`（0 命中）、`translations.py check`（5,045 条 / 13 语种）；
-   - 依次跑通 `./tools/check.sh core`、`./tools/check.sh cli`、`./tools/check.sh app`；输出 [OpenAsk-v0.1.61-oa.1-debug.apk](app/build/outputs/apk/debug/OpenAsk-v0.1.61-oa.1-debug.apk)（`174,288,812` 字节），`aapt2` 验证 `ai.openask.app` / `v66` / `0.1.61-oa.1`；`core/src/main/kotlin/` 保持严格 51 份审计展示字面量（`92+/92-`）。
-
-### ② 哪些没做好 / 踩坑经验总结
-1. 首次实战验证 `sync_upstream.sh` 发现 `build_icons --self-test` 不能排在 `apply_brand.py` 之前（干净上游 tag 尚未生成 `mika_launcher_monochrome.xml`），现已在脚本中调顺，后续升级一步到位。
-2. 上游 `v0.1.60` 在 `ChatDrawer` 中移除了 `aboutDot` 参数并将 `NewChatButton` 移到右上角；合并时需核对参数与 `DrawerBars.kt` 未使用函数，避免编译报错。
-
-### ③ 新发现了哪些问题
-1. 尚未在物理真机安装 `OpenAsk-v0.1.61-oa.1-debug.apk` 目视验收（包含双声共鸣波动画、极简顶栏与上游 `v0.1.61` 新统一服务商目录/手机引导）；按门禁规则暂未合并回 `main`、未 `git push`。
-2. 物理真机 `connectedDebugAndroidTest` 尚未连接设备运行（本机已完成 `compileDebugAndroidTestKotlin` 与全部 JVM 单元测试）。
-
-### ④ 下一步的具体解决路径
-1. 主人真机安装 `app/build/outputs/apk/debug/OpenAsk-v0.1.61-oa.1-debug.apk` 完成验收并回复「真机确认通过」。
-2. 真机确认通过后：将 `openask/sync-v0.1.61` 本地提交并合回 `main`（`git push` 须再获许可）。
-3. 进入第二批深度二开（默认服务商/自有网关预置、场景化建议与原生 MCP 目录、Phase 3 安全合规薄补丁与正式发布签名）。
-
-### ⑤ 真机验收结果与版本号
-- **真机验收**：🟡 待主人真机冒烟确认（本机 6 项品牌/保险库门禁、`core`/`cli`/`app` 全量单测、Lint 与 `aapt2` 已全部通过；工作区无密钥文件；**未执行 `git push`**）。
-- **当前版本号**：`0.1.61-oa.1`（`versionCode = 66`，基于上游 `v0.1.61`，当前位于分支 `openask/sync-v0.1.61` 未提交工作区）。
